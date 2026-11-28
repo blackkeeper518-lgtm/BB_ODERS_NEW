@@ -202,6 +202,46 @@
   :where([data-visual-scope="desktop-app"] [data-visual-state="warning"]) { color: var(--state-warning); }
   :where([data-visual-scope="desktop-app"] [data-visual-state="danger"]) { color: var(--state-danger); }
   :where([data-visual-scope="desktop-app"] [data-visual-state="info"]) { color: var(--state-info); }
+
+  [data-visual-scope="desktop-app"] .pill.verified,
+  [data-visual-scope="desktop-app"] .parcel-status-chip--green,
+  [data-visual-scope="desktop-app"] .parcel-status-chip--order,
+  [data-visual-scope="desktop-app"] .chat-room-code-label.cyber-frame-picker-trigger.parcel-status-chip.parcel-status-chip--order {
+    color: var(--success) !important;
+    border-color: color-mix(in srgb, var(--success) 45%, transparent) !important;
+    background: color-mix(in srgb, var(--success) 12%, transparent) !important;
+    box-shadow: 0 0 7px color-mix(in srgb, var(--success) 24%, transparent) !important;
+    text-shadow: none !important;
+  }
+
+  [data-visual-scope="desktop-app"] .pill.pending,
+  [data-visual-scope="desktop-app"] .parcel-status-chip--yellow,
+  [data-visual-scope="desktop-app"] .parcel-status-chip--fire,
+  [data-visual-scope="desktop-app"] .chat-room-code-label.cyber-frame-picker-trigger.parcel-status-chip.parcel-status-chip--yellow,
+  [data-visual-scope="desktop-app"] .chat-room-code-label.cyber-frame-picker-trigger.parcel-status-chip.parcel-status-chip--fire {
+    color: var(--warning) !important;
+    border-color: color-mix(in srgb, var(--warning) 50%, transparent) !important;
+    background: color-mix(in srgb, var(--warning) 12%, transparent) !important;
+    box-shadow: 0 0 7px color-mix(in srgb, var(--warning) 24%, transparent) !important;
+    text-shadow: none !important;
+  }
+
+  [data-visual-scope="desktop-app"] .parcel-status-chip--red,
+  [data-visual-scope="desktop-app"] .chat-room-code-label.cyber-frame-picker-trigger.parcel-status-chip.parcel-status-chip--red {
+    color: var(--danger) !important;
+    border-color: color-mix(in srgb, var(--danger) 50%, transparent) !important;
+    background: color-mix(in srgb, var(--danger) 12%, transparent) !important;
+    box-shadow: 0 0 7px color-mix(in srgb, var(--danger) 24%, transparent) !important;
+    text-shadow: none !important;
+  }
+
+  [data-visual-scope="desktop-app"] .pill.shipped {
+    color: var(--info) !important;
+    border-color: color-mix(in srgb, var(--info) 50%, transparent) !important;
+    background: color-mix(in srgb, var(--info) 12%, transparent) !important;
+    box-shadow: 0 0 7px color-mix(in srgb, var(--info) 24%, transparent) !important;
+    text-shadow: none !important;
+  }
 }
 
 @layer central-visual.motion {
@@ -226,6 +266,7 @@
 @layer central-visual.structure {
   :where([data-visual-scope="desktop-app"] .central-visual-shell) {
     min-height: 100%;
+    position: relative;
     isolation: isolate;
     background: var(--app-canvas);
     color: var(--text-primary);
@@ -624,18 +665,17 @@
     border-style: double !important;
   }
 
-  :where(html[data-global-appearance-frame="rails"] [data-visual-scope="desktop-app"] [data-slot="card"],
-    html[data-global-appearance-frame="rails"] [data-visual-scope="desktop-app"] .project-room-card,
-    html[data-global-appearance-frame="rails"] [data-visual-scope="desktop-app"] .room-list-card,
-    html[data-global-appearance-frame="rails"] [data-visual-scope="desktop-app"] .central-visual-order-hero,
-    html[data-global-appearance-frame="rails"] [data-visual-scope="desktop-app"] .central-visual-order-list-panel,
-    html[data-global-appearance-frame="rails"] [data-visual-scope="desktop-app"] .central-visual-order-detail-card,
-    html[data-global-appearance-frame="rails"] [data-visual-scope="desktop-app"] .appearance-control-room [data-appearance-card],
-    [data-appearance-preview-frame="rails"]) {
+  :where(
+    html[data-global-appearance-frame="rails"] [data-visual-scope="desktop-app"] :is([data-slot="card"], .project-room-card, .room-list-card, .central-visual-order-hero, .central-visual-order-list-panel, .central-visual-order-detail-card, .central-visual-order-list-card, .central-visual-order-metric, .appearance-control-room [data-appearance-card]),
+    html[data-frame="rails"] [data-visual-scope="desktop-app"] :is([data-slot="card"], .project-room-card, .room-list-card, .central-visual-order-hero, .central-visual-order-list-panel, .central-visual-order-detail-card, .central-visual-order-list-card, .central-visual-order-metric, .appearance-control-room [data-appearance-card]),
+    [data-appearance-preview-frame="rails"]
+  ) {
     border-color: transparent !important;
-    background-image: linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), var(--card-material-image, none) !important;
-    background-size: var(--frame-width) 100%, var(--frame-width) 100%, 100% 100% !important;
-    background-position: left top, right top, center !important;
+    border-left: 2px solid var(--a1, var(--frame-color)) !important;
+    border-right: 2px solid var(--a2, var(--frame-color)) !important;
+    background-image: linear-gradient(var(--a1, var(--frame-color)), var(--a1, var(--frame-color))), linear-gradient(var(--a2, var(--frame-color)), var(--a2, var(--frame-color))), var(--card-fill, var(--card-material-image, none)) !important;
+    background-size: 100% var(--border-width, 2px), 100% var(--border-width, 2px), 100% 100% !important;
+    background-position: top left, bottom left, center !important;
     background-repeat: no-repeat !important;
   }
 
@@ -702,5 +742,142 @@
   :where(.appearance-control-room .appearance-preview-button[data-appearance-button-style="cut"]) {
     border-radius: 0 !important;
     clip-path: polygon(0 0, calc(100% - var(--button-radius)) 0, 100% var(--button-radius), 100% 100%, var(--button-radius) 100%, 0 calc(100% - var(--button-radius)));
+  }
+}
+
+/* Runtime atmosphere replaces the prototype's missing `.art` element.
+ * It is intentionally attached only to the desktop shell and never intercepts input. */
+@layer central-visual.motion {
+  :where([data-visual-scope="desktop-app"].central-visual-shell > *) {
+    position: relative;
+    z-index: 1;
+  }
+
+  :where([data-visual-scope="desktop-app"].central-visual-shell::before,
+    [data-visual-scope="desktop-app"].central-visual-shell::after) {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: var(--art-opacity, 0.85);
+    mix-blend-mode: screen;
+  }
+
+  :where([data-visual-scope="desktop-app"].central-visual-shell::before) {
+    background-image:
+      radial-gradient(1px 1px at 24px 34px, color-mix(in srgb, var(--a3, #20dfff) 72%, white), transparent 1.5px),
+      radial-gradient(1px 1px at 114px 82px, color-mix(in srgb, var(--a2, #ff4aa8) 66%, white), transparent 1.5px),
+      radial-gradient(1px 1px at 220px 150px, rgba(255, 255, 255, 0.82), transparent 1.5px),
+      radial-gradient(1px 1px at 340px 48px, color-mix(in srgb, var(--a3, #20dfff) 65%, white), transparent 1.5px);
+    background-size: 420px 320px;
+    background-repeat: repeat;
+    animation: bb-appearance-star-drift 90s linear infinite;
+  }
+
+  :where(html[data-appearance-motion="none"] [data-visual-scope="desktop-app"].central-visual-shell::before) {
+    opacity: calc(var(--art-opacity, 0.85) * 0.24);
+    animation: none;
+  }
+
+  :where(html[data-appearance-motion="drift"] [data-visual-scope="desktop-app"].central-visual-shell::after) {
+    background-image:
+      radial-gradient(ellipse at 22% 78%, color-mix(in srgb, var(--a2, #ff4aa8) 22%, transparent), transparent 48%),
+      radial-gradient(ellipse at 82% 16%, color-mix(in srgb, var(--a1, #a66cff) 24%, transparent), transparent 46%);
+    background-size: 140% 140%;
+    animation: bb-appearance-nebula-drift 45s ease-in-out infinite alternate;
+  }
+
+  :where(html[data-appearance-motion="sweep"] [data-visual-scope="desktop-app"].central-visual-shell::after) {
+    background-image:
+      linear-gradient(132deg, transparent 44%, color-mix(in srgb, var(--a3, #20dfff) 12%, transparent) 45%, color-mix(in srgb, var(--a2, #ff4aa8) 22%, transparent) 46%, transparent 47%),
+      radial-gradient(ellipse at 76% 18%, color-mix(in srgb, var(--a3, #20dfff) 20%, transparent), transparent 24%);
+    background-size: 180% 180%, 100% 100%;
+    animation: bb-appearance-comet-sweep 18s linear infinite;
+  }
+
+  :where(html[data-appearance-motion="rain"] [data-visual-scope="desktop-app"].central-visual-shell::after) {
+    background-image:
+      repeating-linear-gradient(110deg, transparent 0 30px, color-mix(in srgb, var(--a3, #20dfff) 13%, transparent) 31px 32px, transparent 33px 60px),
+      radial-gradient(ellipse at 84% 18%, color-mix(in srgb, var(--a2, #ff4aa8) 16%, transparent), transparent 36%);
+    background-size: 100% 240px, 100% 100%;
+    animation: bb-appearance-neon-rain 1.6s linear infinite;
+  }
+
+  :where(html[data-appearance-motion="orbit"] [data-visual-scope="desktop-app"].central-visual-shell::after) {
+    background-image:
+      radial-gradient(ellipse at 50% 50%, transparent 0 30%, color-mix(in srgb, var(--a3, #20dfff) 25%, transparent) 31%, transparent 32% 43%, color-mix(in srgb, var(--a1, #a66cff) 20%, transparent) 44%, transparent 45%);
+    background-size: 100% 100%;
+    animation: bb-appearance-orbit 60s linear infinite;
+  }
+
+  :where(html[data-appearance-motion="pulse"] [data-visual-scope="desktop-app"].central-visual-shell::after) {
+    background-image:
+      radial-gradient(ellipse at 72% 32%, color-mix(in srgb, var(--a2, #ff4aa8) 28%, transparent), color-mix(in srgb, var(--a1, #a66cff) 12%, transparent) 20%, transparent 42%);
+    animation: bb-appearance-corona-pulse 5s ease-in-out infinite;
+  }
+
+  :where(html[data-appearance-motion="spin"] [data-visual-scope="desktop-app"].central-visual-shell::after) {
+    inset: -28%;
+    background-image:
+      repeating-conic-gradient(from 8deg at 50% 52%, color-mix(in srgb, var(--a3, #20dfff) 15%, transparent) 0deg, transparent 2deg, transparent 12deg, color-mix(in srgb, var(--a1, #a66cff) 13%, transparent) 14deg, transparent 16deg),
+      radial-gradient(circle at 50% 52%, color-mix(in srgb, var(--a3, #20dfff) 16%, transparent), transparent 48%);
+    animation: bb-appearance-warp-spin 60s linear infinite;
+  }
+
+  :where(html[data-appearance-motion="pan"] [data-visual-scope="desktop-app"].central-visual-shell::after) {
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--a3, #20dfff) 9%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--a2, #ff4aa8) 9%, transparent) 1px, transparent 1px);
+    background-size: 80px 80px;
+    animation: bb-appearance-grid-pan 40s linear infinite;
+  }
+
+  @keyframes bb-appearance-star-drift {
+    from { background-position: 0 0; }
+    to { background-position: 420px 320px; }
+  }
+
+  @keyframes bb-appearance-nebula-drift {
+    from { background-position: 0% 50%; }
+    to { background-position: 100% 50%; }
+  }
+
+  @keyframes bb-appearance-comet-sweep {
+    from { background-position: 0% 0%, center; }
+    to { background-position: 100% 100%, center; }
+  }
+
+  @keyframes bb-appearance-neon-rain {
+    from { background-position: 0 0, center; }
+    to { background-position: 0 240px, center; }
+  }
+
+  @keyframes bb-appearance-orbit {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes bb-appearance-corona-pulse {
+    0%, 100% { filter: brightness(0.72); }
+    50% { filter: brightness(1.28); }
+  }
+
+  @keyframes bb-appearance-warp-spin {
+    from { transform: rotate(0deg) scale(0.92); }
+    to { transform: rotate(360deg) scale(1.12); }
+  }
+
+  @keyframes bb-appearance-grid-pan {
+    from { background-position: 0 0, 0 0; }
+    to { background-position: 80px 80px, 80px 80px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-visual-scope="desktop-app"].central-visual-shell::before,
+      [data-visual-scope="desktop-app"].central-visual-shell::after) {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 }

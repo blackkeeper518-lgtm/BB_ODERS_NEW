@@ -26,7 +26,7 @@ create table if not exists public.appearance_options (
 comment on table public.appearance_options is
   'BB STORE visual option catalog only; contains no orders, customers, chats, parcels, or private vault records.';
 comment on column public.appearance_options.payload is
-  'Structured visual values. The website reads allowlisted color/gradient fields; never evaluate scripts or arbitrary CSS from this JSON.';
+  'Structured visual values and allowlisted layer/effect IDs. The website never evaluates scripts or arbitrary CSS from this JSON.';
 
 create index if not exists appearance_options_enabled_order_idx
   on public.appearance_options (group_key, sort_order, option_key)
@@ -67,27 +67,27 @@ values
     '{"primary":"#fa4055","secondary":"#b9d6ff","tertiary":"#ffab6e"}'::jsonb),
 
   ('background', 'horizon', 'Event Horizon', 'แสงขอบฟ้า', 10,
-    '{"base":"#04050a","layers":["radial-gradient(circle at 88% 8%, #ffb066 0 9%, #ff3b3b 11%, transparent 22%)","radial-gradient(circle at 80% 0%, rgba(255,168,92,.35), transparent 45%)"]}'::jsonb),
+    '{"base":"#04050a","layers":["radial-gradient(circle at 88% 8%, #ffb066 0 9%, #ff3b3b 11%, transparent 22%)","radial-gradient(circle at 80% 0%, rgba(255,168,92,.35), transparent 45%)"],"legacy_id":"horizon","motion_key":"pulse"}'::jsonb),
   ('background', 'deep-void', 'Deep Void', 'อวกาศดำลึกกับแสงขอบบาง ๆ', 20,
-    '{"base":"#020306","layers":["radial-gradient(circle at 52% 48%, rgba(35,49,77,.26), transparent 52%)","radial-gradient(circle at 0% 100%, rgba(68,94,134,.12), transparent 42%)"]}'::jsonb),
+    '{"base":"#020306","layers":["radial-gradient(circle at 52% 48%, rgba(35,49,77,.26), transparent 52%)","radial-gradient(circle at 0% 100%, rgba(68,94,134,.12), transparent 42%)"],"legacy_id":"void","motion_key":"drift"}'::jsonb),
   ('background', 'nebula', 'Nebula Drift', 'เนบิวลาม่วงและชมพู', 30,
-    '{"base":"#07030f","layers":["radial-gradient(circle at 20% 80%, rgba(255,61,154,.42), transparent 55%)","radial-gradient(circle at 85% 10%, rgba(122,59,255,.45), transparent 55%)"]}'::jsonb),
+    '{"base":"#07030f","layers":["radial-gradient(circle at 20% 80%, rgba(255,61,154,.42), transparent 55%)","radial-gradient(circle at 85% 10%, rgba(122,59,255,.45), transparent 55%)"],"legacy_id":"nebula","motion_key":"drift"}'::jsonb),
   ('background', 'comet-trail', 'Comet Trail', 'ทางแสงดาวหางพาดผ่านความมืด', 40,
-    '{"base":"#03050b","layers":["radial-gradient(ellipse at 82% 16%, rgba(111,219,255,.3), transparent 24%)","linear-gradient(145deg, transparent 44%, rgba(129,217,255,.14) 45%, transparent 46%)","radial-gradient(ellipse at 78% 13%, rgba(242,250,255,.38), transparent 4%)"]}'::jsonb),
+    '{"base":"#03050b","layers":["radial-gradient(ellipse at 82% 16%, rgba(111,219,255,.3), transparent 24%)","linear-gradient(145deg, transparent 44%, rgba(129,217,255,.14) 45%, transparent 46%)","radial-gradient(ellipse at 78% 13%, rgba(242,250,255,.38), transparent 4%)"],"legacy_id":"comet","motion_key":"sweep"}'::jsonb),
   ('background', 'star-cluster', 'Star Cluster', 'กลุ่มดาวแสงเล็กกระจาย', 50,
-    '{"base":"#03040a","layers":["radial-gradient(circle at 16% 22%, rgba(182,222,255,.32) 0 1px, transparent 2px)","radial-gradient(circle at 72% 63%, rgba(220,190,255,.26) 0 1px, transparent 2px)","radial-gradient(circle at 48% 88%, rgba(255,255,255,.22) 0 1px, transparent 2px)"]}'::jsonb),
+    '{"base":"#03040a","layers":["radial-gradient(circle at 16% 22%, rgba(182,222,255,.32) 0 1px, transparent 2px)","radial-gradient(circle at 72% 63%, rgba(220,190,255,.26) 0 1px, transparent 2px)","radial-gradient(circle at 48% 88%, rgba(255,255,255,.22) 0 1px, transparent 2px)"],"legacy_id":"cluster","motion_key":"drift"}'::jsonb),
   ('background', 'neon-rain', 'Neon Rain', 'เส้นฝนแนวตั้งสีไซเบอร์', 60,
-    '{"base":"#04040b","layers":["repeating-linear-gradient(110deg, transparent 0 31px, rgba(67,229,255,.12) 32px, transparent 33px 58px)","radial-gradient(circle at 86% 20%, rgba(229,57,187,.18), transparent 35%)"]}'::jsonb),
+    '{"base":"#04040b","layers":["repeating-linear-gradient(110deg, transparent 0 31px, rgba(67,229,255,.12) 32px, transparent 33px 58px)","radial-gradient(circle at 86% 20%, rgba(229,57,187,.18), transparent 35%)"],"legacy_id":"neon","motion_key":"rain"}'::jsonb),
   ('background', 'orbital-rings', 'Orbital Rings', 'วงโคจรโปร่งบาง', 70,
-    '{"base":"#03050b","layers":["radial-gradient(ellipse at 48% 54%, transparent 30%, rgba(78,198,255,.28) 31%, transparent 32%, transparent 43%, rgba(196,101,255,.2) 44%, transparent 45%)","radial-gradient(circle at 48% 54%, rgba(44,83,142,.2), transparent 26%)"]}'::jsonb),
+    '{"base":"#03050b","layers":["radial-gradient(ellipse at 48% 54%, transparent 30%, rgba(78,198,255,.28) 31%, transparent 32%, transparent 43%, rgba(196,101,255,.2) 44%, transparent 45%)","radial-gradient(circle at 48% 54%, rgba(44,83,142,.2), transparent 26%)"],"legacy_id":"orbit","motion_key":"orbit"}'::jsonb),
   ('background', 'solar-corona', 'Solar Corona', 'แสงสุริยะเรืองรอบศูนย์กลาง', 80,
-    '{"base":"#090504","layers":["radial-gradient(circle at 72% 32%, rgba(255,191,84,.3), rgba(255,105,45,.12) 12%, transparent 35%)","radial-gradient(circle at 72% 32%, transparent 18%, rgba(255,146,54,.12) 19%, transparent 22%)"]}'::jsonb),
+    '{"base":"#090504","layers":["radial-gradient(circle at 72% 32%, rgba(255,191,84,.3), rgba(255,105,45,.12) 12%, transparent 35%)","radial-gradient(circle at 72% 32%, transparent 18%, rgba(255,146,54,.12) 19%, transparent 22%)"],"legacy_id":"solar","motion_key":"pulse"}'::jsonb),
   ('background', 'hyperspace-warp', 'Hyperspace Warp', 'เส้นพุ่งออกจากจุดรวมสายตา', 90,
-    '{"base":"#03040a","layers":["repeating-conic-gradient(from 8deg at 50% 52%, rgba(89,203,255,.12) 0deg, transparent 2deg, transparent 12deg, rgba(159,102,255,.1) 14deg, transparent 16deg)","radial-gradient(circle at 50% 52%, rgba(48,80,137,.22), transparent 48%)"]}'::jsonb),
+    '{"base":"#03040a","layers":["repeating-conic-gradient(from 8deg at 50% 52%, rgba(89,203,255,.12) 0deg, transparent 2deg, transparent 12deg, rgba(159,102,255,.1) 14deg, transparent 16deg)","radial-gradient(circle at 50% 52%, rgba(48,80,137,.22), transparent 48%)"],"legacy_id":"warp","motion_key":"spin"}'::jsonb),
   ('background', 'grid', 'Signal Grid', 'กริดสัญญาณละเอียด', 100,
-    '{"base":"#06000e","layers":["linear-gradient(rgba(0,229,255,.12) 1px, transparent 1px)","linear-gradient(90deg, rgba(255,46,136,.12) 1px, transparent 1px)"]}'::jsonb),
+    '{"base":"#06000e","layers":["linear-gradient(rgba(0,229,255,.12) 1px, transparent 1px)","linear-gradient(90deg, rgba(255,46,136,.12) 1px, transparent 1px)"],"legacy_id":"grid","motion_key":"pan"}'::jsonb),
   ('background', 'quiet', 'Quiet Space', 'พื้นหลังเรียบลดสิ่งรบกวน', 110,
-    '{"base":"#050608","layers":["radial-gradient(circle at 80% 0%, rgba(148,163,184,.12), transparent 30%)"]}'::jsonb),
+    '{"base":"#050608","layers":["radial-gradient(circle at 80% 0%, rgba(148,163,184,.12), transparent 30%)"],"legacy_id":"quiet","motion_key":"none"}'::jsonb),
 
   ('card_material', 'gradient', 'Gradient', 'พื้นผิวไล่ระดับแบบนุ่ม', 10,
     '{"implementation":"gradient"}'::jsonb),
@@ -121,6 +121,30 @@ values
   ('button_style', 'cut', 'Cut Corner', 'ปุ่มตัดมุม', 40,
     '{"implementation":"cut"}'::jsonb)
 on conflict (group_key, option_key) do nothing;
+
+-- Backfill only the allowlisted legacy/effect metadata on existing background options.
+-- Existing visual payloads and any already-customized metadata remain unchanged.
+update public.appearance_options as current_option
+set payload = current_option.payload || jsonb_strip_nulls(jsonb_build_object(
+  'legacy_id', case when current_option.payload ? 'legacy_id' then null else mapping.legacy_id end,
+  'motion_key', case when current_option.payload ? 'motion_key' then null else mapping.motion_key end
+))
+from (values
+  ('horizon', 'horizon', 'pulse'),
+  ('deep-void', 'void', 'drift'),
+  ('nebula', 'nebula', 'drift'),
+  ('comet-trail', 'comet', 'sweep'),
+  ('star-cluster', 'cluster', 'drift'),
+  ('neon-rain', 'neon', 'rain'),
+  ('orbital-rings', 'orbit', 'orbit'),
+  ('solar-corona', 'solar', 'pulse'),
+  ('hyperspace-warp', 'warp', 'spin'),
+  ('grid', 'grid', 'pan'),
+  ('quiet', 'quiet', 'none')
+) as mapping(option_key, legacy_id, motion_key)
+where current_option.group_key = 'background'
+  and current_option.option_key = mapping.option_key
+  and (not (current_option.payload ? 'legacy_id') or not (current_option.payload ? 'motion_key'));
 
 insert into public.appearance_settings
   (scope_key, source_preset_key, schema_version, appearance)

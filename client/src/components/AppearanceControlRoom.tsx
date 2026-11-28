@@ -6,6 +6,7 @@ import {
   normalizeAppearanceDocument,
   publishGlobalAppearanceChange,
   readGlobalAppearanceFromServer,
+  resolveGlobalAppearanceDataAttributes,
   saveGlobalAppearanceToServer,
   setGlobalAppearancePreview,
   type AppearanceDocument,
@@ -155,13 +156,16 @@ function AppearanceOptionCard({
 }
 
 function appearanceCss(data: GlobalAppearanceData, appearance: AppearanceDocument) {
-  const tokens = resolveAppearanceTokens(makePreviewData(data, appearance));
+  const previewData = makePreviewData(data, appearance);
+  const tokens = resolveAppearanceTokens(previewData);
   const declarations = Object.entries(tokens).map(([name, value]) => `  ${name}: ${value};`).join("\n");
-  return `/* BB STORE · Central Appearance · ${data.settings.scope_key} */\n[data-visual-scope=\"desktop-app\"] {\n${declarations}\n}\n`;
+  const attributes = Object.entries(resolveGlobalAppearanceDataAttributes(previewData)).map(([name, value]) => `${name}="${value}"`).join(" ");
+  return `/* BB STORE · Central Appearance · ${data.settings.scope_key}\n * Runtime root attributes: ${attributes}\n * CSS declarations are allowlisted in the application stylesheet; SQL stores selected IDs and structured visual values only.\n */\n[data-visual-scope="desktop-app"] {\n${declarations}\n}\n`;
 }
 
 function appearanceJson(data: GlobalAppearanceData, appearance: AppearanceDocument) {
-  return JSON.stringify({ version: 1, scopeKey: data.settings.scope_key, appearance: normalizeAppearanceDocument(appearance), tokens: resolveAppearanceTokens(makePreviewData(data, appearance)) }, null, 2);
+  const previewData = makePreviewData(data, appearance);
+  return JSON.stringify({ version: 1, scopeKey: data.settings.scope_key, appearance: normalizeAppearanceDocument(appearance), dataAttributes: resolveGlobalAppearanceDataAttributes(previewData), tokens: resolveAppearanceTokens(previewData) }, null, 2);
 }
 
 export function AppearanceControlRoom() {

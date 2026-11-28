@@ -6,6 +6,7 @@ import {
   normalizeGlobalAppearanceData,
   resolveAppearanceTokens,
 } from "../../../shared/appearance";
+import { resolveGlobalAppearanceDataAttributes } from "./global-appearance";
 
 const option = (group_key: string, option_key: string, payload: Record<string, unknown> = {}) => ({
   group_key,
@@ -51,6 +52,20 @@ describe("global appearance normalization", () => {
     expect(data.settings.source_preset_key).toBe("selected-preset");
     expect(data.options).toHaveLength(7);
     expect(tokens["--app-canvas"]).toBe("#101112");
+    expect(tokens["--bg"]).toBe("#101112");
+    expect(tokens["--panel"]).toBe("#202122");
+    expect(tokens["--panel2"]).toBe("#303132");
+    expect(tokens["--text"]).toBe("#fefefe");
+    expect(tokens["--muted"]).toBe("#a0a0a0");
+    expect(tokens["--line"]).toBe("#404142");
+    expect(tokens["--a1"]).toBe("#12ab34");
+    expect(tokens["--a2"]).toBe("#56cd78");
+    expect(tokens["--a3"]).toBe("#90ef12");
+    expect(tokens["--success"]).toBe("#12ab34");
+    expect(tokens["--card-fill"]).toBe("none");
+    expect(tokens["--radius"]).toBe("17px");
+    expect(tokens["--btn-radius"]).toBe("4px");
+    expect(tokens["--art-opacity"]).toBe("0.25");
     expect(tokens["--accent-primary"]).toBe("#12ab34");
     expect(tokens["--app-background-layers"]).toContain("radial-gradient");
     expect(tokens["--appearance-background-base"]).toBe("#101112");
@@ -76,6 +91,32 @@ describe("global appearance normalization", () => {
     expect(tokens["--app-canvas"]).toBe("#020306");
     expect(tokens["--dark-base-1"]).toBe("#080b10");
     expect(tokens["--app-background-layers"]).toBe("none");
+  });
+
+  it("maps SQL layer IDs and allowlisted legacy motion metadata onto the root", () => {
+    const layers = { dark_base: "void", accent_theme: "violet-cyan", background: "neon-rain", card_material: "gradient", frame: "rails", state: "arcade", button_style: "outline" };
+    const data = normalizeGlobalAppearanceData([
+      option("background", "neon-rain", { legacy_id: "neon", motion_key: "rain" }),
+    ], { appearance: { layers } });
+
+    expect(resolveGlobalAppearanceDataAttributes(data)).toMatchObject({
+      "data-base": "void",
+      "data-accent": "violet-cyan",
+      "data-background": "neon",
+      "data-card": "gradient",
+      "data-frame": "rails",
+      "data-buttons": "outline",
+      "data-states": "arcade",
+      "data-appearance-motion": "rain",
+    });
+
+    const fallback = normalizeGlobalAppearanceData([
+      option("background", "hyperspace-warp", { legacy_id: "unsafe id", motion_key: "@import" }),
+    ], { appearance: { layers: { background: "hyperspace-warp" } } });
+    expect(resolveGlobalAppearanceDataAttributes(fallback)).toMatchObject({
+      "data-background": "warp",
+      "data-appearance-motion": "spin",
+    });
   });
 });
 
@@ -114,6 +155,17 @@ describe("desktop and Mobile Inbox appearance boundary", () => {
     const bridge = readFileSync(new URL("./global-appearance.ts", import.meta.url), "utf8");
     expect(styles).toContain('data-global-appearance-frame="ticks"');
     expect(styles).toContain('data-global-appearance-frame="bracket"');
+    expect(styles).toContain('html[data-frame="rails"]');
+    expect(styles).toContain('html[data-appearance-motion="sweep"]');
+    expect(styles).toContain("@keyframes bb-appearance-star-drift");
+    expect(styles).toContain("@keyframes bb-appearance-comet-sweep");
+    expect(styles).toContain("@keyframes bb-appearance-neon-rain");
+    expect(styles).toContain("@keyframes bb-appearance-warp-spin");
+    expect(styles).toContain("pointer-events: none");
+    expect(styles).toContain('[data-visual-scope="desktop-app"] .parcel-status-chip--green');
+    expect(styles).toContain('[data-visual-scope="desktop-app"] .pill.verified');
+    expect(styles).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(styles).toContain("animation: none !important");
     expect(styles).toContain('data-global-button-style="gradient"');
     expect(roomStyles).toContain("--app-background-overlay");
     expect(roomStyles).toContain("--appearance-background-layers");
@@ -125,6 +177,14 @@ describe("desktop and Mobile Inbox appearance boundary", () => {
     expect(styles).toContain("box-shadow: var(--sidebar-shadow, none) !important");
     expect(styles).toContain(':where([data-visual-scope="mobile-inbox"]) .central-visual-button');
     expect(bridge).toContain('document.querySelector<HTMLElement>(".global-theme-runtime")');
+    expect(bridge).toContain('"data-base": layers.dark_base');
+    expect(bridge).toContain('"data-accent": layers.accent_theme');
+    expect(bridge).toContain('"data-background": legacyId');
+    expect(bridge).toContain('"data-card": layers.card_material');
+    expect(bridge).toContain('"data-frame": layers.frame');
+    expect(bridge).toContain('"data-buttons": layers.button_style');
+    expect(bridge).toContain('"data-states": layers.state');
+    expect(bridge).toContain('root.removeAttribute(name)');
     expect(bridge).toContain("target.style.setProperty(name, value)");
     expect(bridge).toContain("runtimeRoot?.style.removeProperty(name)");
     expect(bridge).not.toContain("root.style.removeProperty(name)");
@@ -184,5 +244,9 @@ describe("desktop and Mobile Inbox appearance boundary", () => {
     }
     expect(schema).toContain("'background', 'grid', 'Signal Grid'");
     expect(schema).toContain("'background', 'quiet', 'Quiet Space'");
+    expect(schema).toContain('"legacy_id":"neon","motion_key":"rain"');
+    expect(schema).toContain("'comet-trail', 'comet', 'sweep'");
+    expect(schema).toContain("'hyperspace-warp', 'warp', 'spin'");
+    expect(schema).toContain("update public.appearance_options as current_option");
   });
 });

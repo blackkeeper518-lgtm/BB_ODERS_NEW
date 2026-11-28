@@ -154,11 +154,37 @@ export function resolveAppearanceTokens(data: GlobalAppearanceData): Record<stri
   const line = safeHex(base.line, "#202832");
   const materialOpacity = material === "glass" ? "72%" : material === "carbon" ? "96%" : "88%";
   const cardMaterialImage = material === "gradient"
-    ? `linear-gradient(135deg, color-mix(in srgb, ${panel} ${materialOpacity}, transparent), color-mix(in srgb, ${panel2} ${materialOpacity}, transparent))`
+    ? `linear-gradient(150deg, color-mix(in srgb, ${primary} 20%, transparent), color-mix(in srgb, ${canvas} 65%, transparent) 48%, color-mix(in srgb, ${secondary} 18%, transparent))`
     : material === "carbon" ? `linear-gradient(145deg, ${panel2}, ${panel})` : "none";
   const frameStyle = frame === "double" ? "double" : "solid";
+  const stateSuccess = safeHex(state.success, tertiary);
+  const stateWarning = safeHex(state.warning, "#ffd166");
+  const stateDanger = safeHex(state.danger, primary);
+  const stateInfo = safeHex(state.info, secondary);
   const backgroundOverlayAlpha = Number((1 - controls.backgroundOpacity).toFixed(3));
   return {
+    /* Compatibility aliases used by the original BB STORE appearance stylesheet. */
+    "--bg": canvas,
+    "--panel": panel,
+    "--panel2": panel2,
+    "--text": foreground,
+    "--muted": muted,
+    "--line": line,
+    "--a1": primary,
+    "--a2": secondary,
+    "--a3": tertiary,
+    "--success": stateSuccess,
+    "--warning": stateWarning,
+    "--danger": stateDanger,
+    "--info": stateInfo,
+    "--card-fill": cardMaterialImage,
+    "--radius": `${controls.cardRadiusPx}px`,
+    "--glow": `${controls.cardGlowPx}px`,
+    "--border-width": `${controls.borderWidthPx}px`,
+    "--tick": `${controls.frameTickLengthPx}px`,
+    "--btn-radius": `${controls.buttonRadiusPx}px`,
+    "--btn-glow": `${controls.buttonGlowPx}px`,
+    "--art-opacity": String(controls.backgroundOpacity),
     "--app-canvas": canvas,
     "--app-background": canvas,
     "--app-gutter": canvas,
@@ -205,13 +231,14 @@ export function resolveAppearanceTokens(data: GlobalAppearanceData): Record<stri
     "--card-blur": material === "glass" ? "18px" : "0px",
     "--accent-primary": primary,
     "--accent-secondary": secondary,
+    "--accent-tertiary": tertiary,
     "--accent-soft": `color-mix(in srgb, ${primary} 16%, transparent)`,
     "--accent-contrast": "#090611",
     "--accent-glow": `color-mix(in srgb, ${primary} 30%, transparent)`,
-    "--state-success": safeHex(state.success, tertiary),
-    "--state-warning": safeHex(state.warning, "#ffd166"),
-    "--state-danger": safeHex(state.danger, primary),
-    "--state-info": safeHex(state.info, secondary),
+    "--state-success": stateSuccess,
+    "--state-warning": stateWarning,
+    "--state-danger": stateDanger,
+    "--state-info": stateInfo,
     "--text-primary": foreground,
     "--text-secondary": muted,
     "--text-muted": muted,
