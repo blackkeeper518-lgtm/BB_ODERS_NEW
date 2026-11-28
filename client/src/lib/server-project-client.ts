@@ -222,7 +222,7 @@ export function createServerSupabaseClient(project: ServerSupabaseProject) {
   };
 }
 
-export type ServerProjectStatus = { order: boolean; trackingParcel: boolean; vault: boolean; chat: boolean };
+export type ServerProjectStatus = { order: boolean; trackingParcel: boolean; vault: boolean; chat: boolean; appearance: boolean };
 let projectStatusCache: ServerProjectStatus | null = null;
 export function cacheServerProjectStatus(status: ServerProjectStatus) { projectStatusCache = status; }
 export function getCachedServerProjectStatus() { return projectStatusCache; }

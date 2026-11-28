@@ -1,16 +1,16 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
-import { getSupabase } from "@/lib/canonical";
-import { refreshServerProjectStatus } from "@/lib/server-project-client";
 import { CYBER_THEME_PRESETS, DEFAULT_CYBER_THEME, type CyberTheme } from "@/lib/theme-lab";
 import { injectSkin, normalizeSkinRow, tacticalAudio, type SkinConfig, type SkinRow } from "@/lib/darkside-skin-engine";
 import { APPEARANCE_ARCHITECTURE_ENABLED, APPEARANCE_EVENT, appearanceCssVars, appearanceRoomFromPath, readAppliedAppearance, syncAppliedAppearances, syncBackgroundCatalog } from "@/lib/appearance-runtime";
-import { centralVisualProfileFromAppearance, resolveDesktopVisualStyle } from "@/lib/central-visual-adapter";
+import { applyGlobalAppearanceTokens, clearGlobalAppearanceTokens, GLOBAL_APPEARANCE_EVENT, readGlobalAppearanceFromServer, type GlobalAppearanceData } from "@/lib/global-appearance";
+import { resolveAppearanceTokens, type AppearanceOption } from "../../../shared/appearance";
 
 const GLOBAL_THEME_KEY = "st-bb-global-theme-key-v1";
 const GLOBAL_THEME_EVENT = "st-bb-global-theme-change";
 const GLOBAL_THEME_PAYLOAD_KEY = "st-bb-global-theme-payload-v1";
 const GLOBAL_THEME_FALLBACK_KEY = "DARKSIDE-PRIME";
+const CENTRAL_THEME_KEY = "BB-STORE-CENTRAL";
 
 export type GlobalTheme = CyberTheme & SkinConfig & { themeKey: string; description: string; textPrimary: string; textSecondary: string; fontBody: string; fontHeading: string; graphicUrl: string };
 type GlobalThemeContextValue = { theme: GlobalTheme; themes: GlobalTheme[]; loading: boolean; connected: boolean; muted: boolean; selectTheme: (theme: GlobalTheme) => void; refreshThemes: () => Promise<void>; setMuted: (value: boolean) => void };
@@ -55,11 +55,39 @@ function fromRow(row: SkinRow, index: number): GlobalTheme {
   const skin = normalizeSkinRow({ ...row, theme_key: row.theme_key || `theme-${index + 1}`, background_color: theme.bg, surface_color: theme.surface, primary_color: theme.primary, accent_color: theme.accent, radius: theme.radius, glow: theme.glow, motion_enabled: theme.motion }, index);
   return { ...fallback, ...theme, ...skin, preset: index } as GlobalTheme;
 }
+function selectedOption(data: GlobalAppearanceData, group: string): AppearanceOption | undefined {
+  const key = data.settings.appearance.layers[group as keyof typeof data.settings.appearance.layers];
+  return data.options.find(option => option.group_key === group && option.option_key === key) ?? data.options.find(option => option.group_key === group);
+}
+function themeFromGlobalAppearance(data: GlobalAppearanceData): GlobalTheme {
+  const tokens = resolveAppearanceTokens(data);
+  const accent = selectedOption(data, "accent_theme");
+  const controls = data.settings.appearance.controls;
+  const theme = fromRow({
+    theme_key: CENTRAL_THEME_KEY,
+    name: accent?.display_name || "BB STORE Central",
+    description: `Global appearance · scope ${data.settings.scope_key}`,
+    background_color: tokens["--app-canvas"],
+    surface_color: tokens["--dark-base-1"],
+    primary_color: tokens["--accent-primary"],
+    accent_color: tokens["--accent-secondary"],
+    text_primary_color: tokens["--text-primary"],
+    text_secondary_color: tokens["--text-secondary"],
+    border_style: "neon",
+    button_style: data.settings.appearance.layers.button_style,
+    radius: controls.cardRadiusPx,
+    glow: controls.cardGlowPx,
+    motion_enabled: true,
+  }, 0);
+  return { ...theme, themeKey: CENTRAL_THEME_KEY, description: `ค่ากลาง BB STORE · ${data.settings.scope_key}` };
+}
 
 export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const isMobileInbox = location === "/mobile-inbox";
   const [themes, setThemes] = useState<GlobalTheme[]>(() => [fallbackTheme()]);
   const [activeKey, setActiveKey] = useState(() => { try { return localStorage.getItem(GLOBAL_THEME_KEY) || GLOBAL_THEME_FALLBACK_KEY; } catch { return GLOBAL_THEME_FALLBACK_KEY; } });
+  const [centralData, setCentralData] = useState<GlobalAppearanceData | null>(null);
   const [loading, setLoading] = useState(true);
   const [connected, setConnected] = useState(false);
   const [appearanceVersion, setAppearanceVersion] = useState(0);
@@ -67,9 +95,31 @@ export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) 
 
   const refreshThemes = async () => {
     setLoading(true);
+    if (!isMobileInbox) {
+      try {
+        const data = await readGlobalAppearanceFromServer();
+        const globalTheme = themeFromGlobalAppearance(data);
+        setCentralData(data);
+        setThemes([globalTheme]);
+        setActiveKey(CENTRAL_THEME_KEY);
+        setConnected(true);
+        tacticalAudio.preload(globalTheme);
+      } catch {
+        clearGlobalAppearanceTokens();
+        setCentralData(null);
+        setThemes([fallbackTheme()]);
+        setActiveKey(GLOBAL_THEME_FALLBACK_KEY);
+        setConnected(false);
+      } finally { setLoading(false); }
+      return;
+    }
+
+    // Keep the existing Mobile Inbox skin source/runtime unchanged; desktop never enters this branch.
     try {
+      const { refreshServerProjectStatus } = await import("@/lib/server-project-client");
       const status = await refreshServerProjectStatus();
       if (!status.vault) { setConnected(false); return; }
+      const { getSupabase } = await import("@/lib/canonical");
       const api = getSupabase("vault");
       if (!api) { setConnected(false); return; }
       if (APPEARANCE_ARCHITECTURE_ENABLED) {
@@ -86,43 +136,53 @@ export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) 
       next.forEach(item => tacticalAudio.preload(item));
     } catch { setConnected(false); } finally { setLoading(false); }
   };
-  useEffect(() => { void refreshThemes(); }, []);
-  useEffect(() => { const sync = () => { try { setActiveKey(localStorage.getItem(GLOBAL_THEME_KEY) || GLOBAL_THEME_FALLBACK_KEY); } catch {} }; window.addEventListener(GLOBAL_THEME_EVENT, sync); window.addEventListener("storage", sync); return () => { window.removeEventListener(GLOBAL_THEME_EVENT, sync); window.removeEventListener("storage", sync); }; }, []);
-  useEffect(() => { const syncAppearance = () => setAppearanceVersion(value => value + 1); window.addEventListener(APPEARANCE_EVENT, syncAppearance); window.addEventListener("storage", syncAppearance); return () => { window.removeEventListener(APPEARANCE_EVENT, syncAppearance); window.removeEventListener("storage", syncAppearance); }; }, []);
+  useEffect(() => { void refreshThemes(); }, [isMobileInbox]);
+  useEffect(() => { const sync = () => { if (isMobileInbox) { try { setActiveKey(localStorage.getItem(GLOBAL_THEME_KEY) || GLOBAL_THEME_FALLBACK_KEY); } catch {} } else void refreshThemes(); }; window.addEventListener(GLOBAL_THEME_EVENT, sync); window.addEventListener("storage", sync); return () => { window.removeEventListener(GLOBAL_THEME_EVENT, sync); window.removeEventListener("storage", sync); }; }, [isMobileInbox]);
+  useEffect(() => { const syncAppearance = () => { if (isMobileInbox) setAppearanceVersion(value => value + 1); }; window.addEventListener(APPEARANCE_EVENT, syncAppearance); window.addEventListener("storage", syncAppearance); return () => { window.removeEventListener(APPEARANCE_EVENT, syncAppearance); window.removeEventListener("storage", syncAppearance); }; }, [isMobileInbox]);
+  useEffect(() => { const refresh = () => { if (!isMobileInbox) void refreshThemes(); }; window.addEventListener(GLOBAL_APPEARANCE_EVENT, refresh); return () => window.removeEventListener(GLOBAL_APPEARANCE_EVENT, refresh); }, [isMobileInbox]);
+
   const room = appearanceRoomFromPath(location);
-  const roomThemeKey = APPEARANCE_ARCHITECTURE_ENABLED ? readAppliedAppearance(room).themeKey : null;
+  const roomThemeKey = isMobileInbox && APPEARANCE_ARCHITECTURE_ENABLED ? readAppliedAppearance(room).themeKey : null;
   const effectiveThemeKey = roomThemeKey ?? activeKey;
-  const theme = useMemo(() => themes.find(item => item.themeKey === effectiveThemeKey) ?? themes[0] ?? fallbackTheme(), [effectiveThemeKey, themes, appearanceVersion]);
+  const theme = useMemo(() => isMobileInbox
+    ? themes.find(item => item.themeKey === effectiveThemeKey) ?? themes[0] ?? fallbackTheme()
+    : themes[0] ?? fallbackTheme(), [effectiveThemeKey, themes, isMobileInbox, appearanceVersion]);
   useEffect(() => {
     injectSkin(theme);
     tacticalAudio.preload(theme);
     const runtimeRoot = document.querySelector<HTMLElement>(".global-theme-runtime");
-    const isMobileInbox = location === "/mobile-inbox";
-    if (APPEARANCE_ARCHITECTURE_ENABLED) {
-      const selection = readAppliedAppearance(room);
-      const root = document.documentElement;
-      Object.entries(appearanceCssVars(selection)).forEach(([key, value]) => root.style.setProperty(key, value));
-      root.dataset.appearanceRoom = room;
-      root.dataset.appearanceAtmosphere = selection.atmosphereKey;
-      root.dataset.appearanceCardStyle = selection.cardStyleKey;
-      root.dataset.appearanceFrame = selection.frameKey ?? "default";
-      root.dataset.appearanceBackgroundKey = selection.backgroundKey;
+    if (isMobileInbox) {
+      clearGlobalAppearanceTokens();
+      if (APPEARANCE_ARCHITECTURE_ENABLED) {
+        const selection = readAppliedAppearance(room);
+        const root = document.documentElement;
+        Object.entries(appearanceCssVars(selection)).forEach(([key, value]) => root.style.setProperty(key, value));
+        root.dataset.appearanceRoom = room;
+        root.dataset.appearanceAtmosphere = selection.atmosphereKey;
+        root.dataset.appearanceCardStyle = selection.cardStyleKey;
+        root.dataset.appearanceFrame = selection.frameKey ?? "default";
+        root.dataset.appearanceBackgroundKey = selection.backgroundKey;
+        if (runtimeRoot) {
+          runtimeRoot.dataset.visualScope = "mobile-inbox";
+          runtimeRoot.dataset.visualRoom = "mobile-inbox";
+        }
+      }
+    } else if (centralData) {
+      applyGlobalAppearanceTokens(centralData);
       if (runtimeRoot) {
-        const previousKeys = (runtimeRoot.dataset.visualTokenKeys ?? "").split(",").filter(Boolean);
-        previousKeys.forEach(key => runtimeRoot.style.removeProperty(key));
-        const profile = centralVisualProfileFromAppearance(selection, theme.themeKey, isMobileInbox ? "mobile-inbox" : "desktop-app");
-        const nextTokens = resolveDesktopVisualStyle(profile);
-        Object.entries(nextTokens).forEach(([key, value]) => runtimeRoot.style.setProperty(key, value));
-        runtimeRoot.dataset.visualScope = profile.scope;
-        runtimeRoot.dataset.visualProfileVersion = profile.version;
-        runtimeRoot.dataset.visualRoom = isMobileInbox ? "mobile-inbox" : room;
-        runtimeRoot.dataset.visualTokenKeys = Object.keys(nextTokens).join(",");
+        runtimeRoot.dataset.visualScope = "desktop-app";
+        runtimeRoot.dataset.visualProfileVersion = "global-appearance-v1";
+        runtimeRoot.dataset.visualRoom = "global";
       }
     }
     try { localStorage.setItem(GLOBAL_THEME_PAYLOAD_KEY, JSON.stringify(theme)); localStorage.removeItem("st-bb-global-public-config-v1"); } catch {}
-  }, [theme, room, location, appearanceVersion]);
-  const selectTheme = (next: GlobalTheme) => { setActiveKey(next.themeKey); tacticalAudio.play("switch", next); try { localStorage.setItem(GLOBAL_THEME_KEY, next.themeKey); window.dispatchEvent(new CustomEvent(GLOBAL_THEME_EVENT)); } catch {} };
+  }, [theme, room, location, appearanceVersion, centralData, isMobileInbox]);
+  const selectTheme = (next: GlobalTheme) => {
+    if (!isMobileInbox) return;
+    setActiveKey(next.themeKey); tacticalAudio.play("switch", next);
+    try { localStorage.setItem(GLOBAL_THEME_KEY, next.themeKey); window.dispatchEvent(new CustomEvent(GLOBAL_THEME_EVENT)); } catch {}
+  };
   const setMuted = (value: boolean) => { setMutedState(value); tacticalAudio.setMuted(value); };
-  return <GlobalThemeContext.Provider value={{ theme, themes, loading, connected, selectTheme, refreshThemes, muted, setMuted }}><div className="global-theme-runtime" data-global-theme={theme.themeKey} data-visual-scope={location === "/mobile-inbox" ? "mobile-inbox" : "desktop-app"}>{children}</div></GlobalThemeContext.Provider>;
+  return <GlobalThemeContext.Provider value={{ theme, themes, loading, connected, selectTheme, refreshThemes, muted, setMuted }}><div className="global-theme-runtime" data-global-theme={theme.themeKey} data-visual-scope={isMobileInbox ? "mobile-inbox" : "desktop-app"}>{children}</div></GlobalThemeContext.Provider>;
 }
 export function useGlobalThemeRuntime() { const value = useContext(GlobalThemeContext); if (!value) throw new Error("useGlobalThemeRuntime must be used inside GlobalThemeRuntime"); return value; }

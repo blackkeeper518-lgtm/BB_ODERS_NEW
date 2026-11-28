@@ -1,0 +1,129 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import {
+  DEFAULT_APPEARANCE,
+  normalizeAppearanceDocument,
+  normalizeGlobalAppearanceData,
+  resolveAppearanceTokens,
+} from "../../../shared/appearance";
+
+const option = (group_key: string, option_key: string, payload: Record<string, unknown> = {}) => ({
+  group_key,
+  option_key,
+  display_name: option_key,
+  description: "",
+  sort_order: 0,
+  is_enabled: true,
+  payload,
+});
+
+describe("global appearance normalization", () => {
+  it("uses safe defaults and clamps controls from untrusted settings", () => {
+    expect(normalizeAppearanceDocument(null)).toEqual(DEFAULT_APPEARANCE);
+    expect(normalizeAppearanceDocument({
+      layers: { accent_theme: "../unsafe value", frame: "corner-kit" },
+      controls: { cardRadiusPx: 1000, frameTickLengthPx: 1000, backgroundOpacity: -2, buttonGlowPx: "not-a-number" },
+    })).toEqual({
+      layers: { ...DEFAULT_APPEARANCE.layers, frame: "corner-kit" },
+      controls: { ...DEFAULT_APPEARANCE.controls, cardRadiusPx: 48, frameTickLengthPx: 48, backgroundOpacity: 0 },
+    });
+  });
+
+  it("resolves one global document into safe desktop CSS tokens", () => {
+    const data = normalizeGlobalAppearanceData([
+      option("dark_base", "night", { background: "#101112", panel: "#202122", panel2: "#303132", text: "#fefefe", muted: "#a0a0a0", line: "#404142" }),
+      option("accent_theme", "mint", { primary: "#12ab34", secondary: "#56cd78", tertiary: "#90ef12" }),
+      option("background", "horizon", { layers: ["radial-gradient(circle at 20% 20%, #fff 0%, transparent 80%)"] }),
+      option("card_material", "glass"),
+      option("frame", "double"),
+      option("state", "signal", { success: "#12ab34", warning: "#ffd166", danger: "#ef4444", info: "#38bdf8" }),
+      option("button_style", "outline"),
+      option("unknown_group", "ignored"),
+    ], {
+      scope_key: "some-room",
+      source_preset_key: "selected-preset",
+      schema_version: 3,
+      appearance: { layers: { dark_base: "night", accent_theme: "mint", background: "horizon", card_material: "glass", frame: "double", state: "signal", button_style: "outline" }, controls: { cardRadiusPx: 17, frameTickLengthPx: 22, backgroundOpacity: 0.25, buttonRadiusPx: 4 } },
+    });
+    const tokens = resolveAppearanceTokens(data);
+
+    expect(data.settings.scope_key).toBe("bb-store");
+    expect(data.settings.source_preset_key).toBe("selected-preset");
+    expect(data.options).toHaveLength(7);
+    expect(tokens["--app-canvas"]).toBe("#101112");
+    expect(tokens["--accent-primary"]).toBe("#12ab34");
+    expect(tokens["--app-background-layers"]).toContain("radial-gradient");
+    expect(tokens["--card-opacity"]).toBe("0.72");
+    expect(tokens["--frame-style"]).toBe("double");
+    expect(tokens["--frame-tick-length"]).toBe("22px");
+    expect(tokens["--app-background-overlay"]).toBe("rgba(2, 3, 6, 0.75)");
+    expect(tokens["--button-radius"]).toBe("4px");
+    expect(tokens["--global-button-style"]).toBe("outline");
+  });
+
+  it("ignores unsafe payload values and falls back when a selected option is absent", () => {
+    const data = normalizeGlobalAppearanceData([
+      option("dark_base", "unsafe", { background: "url(javascript:alert(1))", panel: "red; color: lime" }),
+      option("background", "unsafe-bg", { layers: ["url(https://example.com/a.png)"] }),
+    ], { appearance: { layers: { dark_base: "missing", background: "unsafe-bg" } } });
+    const tokens = resolveAppearanceTokens(data);
+
+    expect(tokens["--app-canvas"]).toBe("#020306");
+    expect(tokens["--dark-base-1"]).toBe("#080b10");
+    expect(tokens["--app-background-layers"]).toBe("none");
+  });
+});
+
+describe("desktop and Mobile Inbox appearance boundary", () => {
+  it("keeps the legacy app_themes request only behind the Mobile Inbox branch", () => {
+    const source = readFileSync(new URL("../contexts/GlobalThemeRuntime.tsx", import.meta.url), "utf8");
+    const server = readFileSync(new URL("../../../server/supabase.ts", import.meta.url), "utf8");
+    const desktopStart = source.indexOf("if (!isMobileInbox) {");
+    const mobileStart = source.indexOf("// Keep the existing Mobile Inbox skin source/runtime unchanged; desktop never enters this branch.");
+    const legacyRead = source.indexOf('api.from("app_themes")');
+
+    expect(desktopStart).toBeGreaterThanOrEqual(0);
+    expect(mobileStart).toBeGreaterThan(desktopStart);
+    expect(legacyRead).toBeGreaterThan(mobileStart);
+    expect(source.slice(desktopStart, mobileStart)).not.toContain("app_themes");
+    expect(source.slice(mobileStart, legacyRead)).toContain("if (APPEARANCE_ARCHITECTURE_ENABLED)");
+    expect(source).toContain("readAppliedAppearance(room).themeKey");
+    expect(source.slice(mobileStart)).toContain("clearGlobalAppearanceTokens()");
+    expect(server).toContain('"app_themes", "app_backgrounds", "app_customization_selections"');
+  });
+
+  it("does not list legacy appearance tables or expose the legacy theme editor in desktop admin UI", () => {
+    const rooms = readFileSync(new URL("../components/ProjectRoomsPanel.tsx", import.meta.url), "utf8");
+    const gallery = readFileSync(new URL("../pages/SecretGallery.tsx", import.meta.url), "utf8");
+    const customization = readFileSync(new URL("../components/CustomizationAdmin.tsx", import.meta.url), "utf8");
+
+    expect(rooms).not.toContain('table: "app_themes"');
+    expect(rooms).not.toContain('table: "app_customization_selections"');
+    expect(gallery).not.toContain('CustomizationAdmin defaultType="theme"');
+    expect(customization).toContain('.filter(item => item !== "theme")');
+  });
+
+  it("applies real frame/background/button styling only inside the central desktop scope", () => {
+    const styles = readFileSync(new URL("../styles/central-visual-system.css", import.meta.url), "utf8");
+    const bridge = readFileSync(new URL("./global-appearance.ts", import.meta.url), "utf8");
+    expect(styles).toContain('data-global-appearance-frame="ticks"');
+    expect(styles).toContain('data-global-appearance-frame="bracket"');
+    expect(styles).toContain('data-global-button-style="gradient"');
+    expect(styles).toContain("--app-background-overlay");
+    expect(styles).toContain('[data-visual-scope="desktop-app"] [data-slot="button"]');
+    expect(styles).toContain(':where([data-visual-scope="mobile-inbox"]) .central-visual-button');
+    expect(bridge).toContain('document.querySelector<HTMLElement>(".global-theme-runtime")');
+    expect(bridge).toContain("target.style.setProperty(name, value)");
+    expect(bridge).toContain("runtimeRoot?.style.removeProperty(name)");
+    expect(bridge).not.toContain("root.style.removeProperty(name)");
+  });
+
+  it("ships all nine prototype backgrounds plus two optional legacy-friendly variants", () => {
+    const schema = readFileSync(new URL("../../../docs/appearance-schema.sql", import.meta.url), "utf8");
+    for (const name of ["Event Horizon", "Deep Void", "Nebula Drift", "Comet Trail", "Star Cluster", "Neon Rain", "Orbital Rings", "Solar Corona", "Hyperspace Warp"]) {
+      expect(schema).toContain(`'${name}'`);
+    }
+    expect(schema).toContain("'background', 'grid', 'Signal Grid'");
+    expect(schema).toContain("'background', 'quiet', 'Quiet Space'");
+  });
+});

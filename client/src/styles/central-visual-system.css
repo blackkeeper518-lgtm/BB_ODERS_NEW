@@ -1,9 +1,9 @@
 /*
  * BB STORE · Central Visual System v1
  *
- * This stylesheet is intentionally opt-in. It does not target legacy classes
- * such as .neon-card, .project-room-card, or [data-slot="card"]. Those
- * consumers move only after a room-level migration checkpoint.
+ * The visual scope is opt-in at the desktop application root and explicitly
+ * excludes Mobile Inbox. Shared primitives and known desktop room surfaces
+ * read one global token set without changing business data or room mappings.
  */
 
 @layer central-visual.tokens, central-visual.structure, central-visual.components, central-visual.states, central-visual.motion;
@@ -116,9 +116,10 @@
 
   :where([data-visual-scope="desktop-app"] [data-visual-surface="canvas"]) {
     background-color: var(--app-gutter);
-    background-image: var(--app-background-layers, none);
-    background-position: center;
-    background-size: var(--app-background-size, auto);
+    background-image: linear-gradient(var(--app-background-overlay, transparent), var(--app-background-overlay, transparent)), var(--app-background-layers, none);
+    background-position: center, center;
+    background-size: auto, var(--app-background-size, auto);
+    background-repeat: no-repeat, no-repeat;
   }
 
   :where([data-visual-scope="desktop-app"] [data-visual-surface="room"]) {
@@ -312,7 +313,8 @@
     [data-visual-scope="desktop-app"] .central-visual-order-detail-card,
     [data-visual-scope="desktop-app"] .central-visual-order-search-drawer) {
     border-color: var(--panel-border) !important;
-    background: var(--panel-surface) !important;
+    background-color: var(--panel-surface) !important;
+    background-image: var(--card-material-image, none) !important;
     box-shadow: var(--card-shadow) !important;
     backdrop-filter: blur(var(--card-blur));
   }
@@ -334,7 +336,8 @@
 
   :where([data-visual-scope="desktop-app"] .central-visual-order-list-card) {
     border-color: var(--card-border) !important;
-    background: var(--card-surface) !important;
+    background-color: var(--card-surface) !important;
+    background-image: var(--card-material-image, none) !important;
     box-shadow: var(--card-shadow) !important;
     color: var(--text-primary);
     backdrop-filter: blur(var(--card-blur));
@@ -394,7 +397,7 @@
   :where([data-visual-scope="desktop-app"] .central-visual-provider) {
     min-height: 100dvh;
     height: 100%;
-    background: var(--app-canvas) !important;
+    background-color: var(--app-canvas) !important;
   }
 
   :where([data-visual-scope="desktop-app"] .central-visual-sidebar),
@@ -440,9 +443,11 @@
   :where([data-visual-scope="desktop-app"] .chat-conversation-panel),
   :where([data-visual-scope="desktop-app"] .chat-tools-panel),
   :where([data-visual-scope="desktop-app"] .genesis-sent-card) {
-    background: var(--card-surface) !important;
-    background-image: none !important;
+    background-color: var(--card-surface) !important;
+    background-image: var(--card-material-image, none) !important;
     border-color: var(--card-border) !important;
+    border-width: var(--frame-width) !important;
+    border-style: var(--frame-style) !important;
     border-radius: var(--card-radius) !important;
     box-shadow: var(--card-shadow) !important;
     color: var(--text-primary);
@@ -517,5 +522,160 @@
   :where([data-visual-scope="desktop-app"] .central-utility-live) { color: var(--state-success) !important; }
   :where([data-visual-scope="desktop-app"] .central-utility-search) {
     border: 1px solid color-mix(in srgb, var(--accent-primary) 38%, transparent) !important;
+  }
+}
+
+@layer central-visual.structure {
+  :where([data-visual-scope="desktop-app"] [data-visual-surface="canvas"]) {
+    background-color: var(--app-canvas) !important;
+    background-image: linear-gradient(var(--app-background-overlay, transparent), var(--app-background-overlay, transparent)), var(--app-background-layers, none) !important;
+    background-position: center, center !important;
+    background-size: auto, var(--app-background-size, auto) !important;
+    background-repeat: no-repeat, no-repeat !important;
+  }
+}
+
+@layer central-visual.components {
+  :where([data-visual-scope="desktop-app"] [data-slot="card"],
+    [data-visual-scope="desktop-app"] .neon-card,
+    [data-visual-scope="desktop-app"] .project-room-card,
+    [data-visual-scope="desktop-app"] .room-list-card,
+    [data-visual-scope="desktop-app"] .chat-conversation-panel,
+    [data-visual-scope="desktop-app"] .chat-tools-panel,
+    [data-visual-scope="desktop-app"] .genesis-sent-card,
+    [data-visual-scope="desktop-app"] .central-visual-order-hero,
+    [data-visual-scope="desktop-app"] .central-visual-order-list-panel,
+    [data-visual-scope="desktop-app"] .central-visual-order-detail-card,
+    [data-visual-scope="desktop-app"] .central-visual-order-list-card,
+    [data-visual-scope="desktop-app"] .central-visual-order-metric) {
+    border-width: var(--frame-width) !important;
+    border-style: var(--frame-style) !important;
+  }
+
+  :where(html[data-global-appearance-frame="ticks"] [data-visual-scope="desktop-app"] [data-slot="card"],
+    html[data-global-appearance-frame="ticks"] [data-visual-scope="desktop-app"] .neon-card,
+    html[data-global-appearance-frame="ticks"] [data-visual-scope="desktop-app"] .project-room-card,
+    html[data-global-appearance-frame="ticks"] [data-visual-scope="desktop-app"] .room-list-card,
+    html[data-global-appearance-frame="ticks"] [data-visual-scope="desktop-app"] .chat-conversation-panel,
+    html[data-global-appearance-frame="ticks"] [data-visual-scope="desktop-app"] .chat-tools-panel,
+    html[data-global-appearance-frame="ticks"] [data-visual-scope="desktop-app"] .genesis-sent-card,
+    html[data-global-appearance-frame="ticks"] [data-visual-scope="desktop-app"] .central-visual-order-hero,
+    html[data-global-appearance-frame="ticks"] [data-visual-scope="desktop-app"] .central-visual-order-list-panel,
+    html[data-global-appearance-frame="ticks"] [data-visual-scope="desktop-app"] .central-visual-order-detail-card,
+    html[data-global-appearance-frame="ticks"] [data-visual-scope="desktop-app"] .central-visual-order-list-card,
+    html[data-global-appearance-frame="ticks"] [data-visual-scope="desktop-app"] .central-visual-order-metric,
+    [data-appearance-preview-frame="ticks"]) {
+    background-image: linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), var(--card-material-image, none) !important;
+    background-size: var(--frame-tick-length) var(--frame-width), var(--frame-width) var(--frame-tick-length), var(--frame-tick-length) var(--frame-width), var(--frame-width) var(--frame-tick-length), var(--frame-tick-length) var(--frame-width), var(--frame-width) var(--frame-tick-length), var(--frame-tick-length) var(--frame-width), var(--frame-width) var(--frame-tick-length), 100% 100% !important;
+    background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom, center !important;
+    background-repeat: no-repeat !important;
+  }
+
+  :where(html[data-global-appearance-frame="bracket"] [data-visual-scope="desktop-app"] [data-slot="card"],
+    html[data-global-appearance-frame="bracket"] [data-visual-scope="desktop-app"] .neon-card,
+    html[data-global-appearance-frame="bracket"] [data-visual-scope="desktop-app"] .project-room-card,
+    html[data-global-appearance-frame="bracket"] [data-visual-scope="desktop-app"] .room-list-card,
+    html[data-global-appearance-frame="bracket"] [data-visual-scope="desktop-app"] .chat-conversation-panel,
+    html[data-global-appearance-frame="bracket"] [data-visual-scope="desktop-app"] .chat-tools-panel,
+    html[data-global-appearance-frame="bracket"] [data-visual-scope="desktop-app"] .genesis-sent-card,
+    html[data-global-appearance-frame="bracket"] [data-visual-scope="desktop-app"] .central-visual-order-hero,
+    html[data-global-appearance-frame="bracket"] [data-visual-scope="desktop-app"] .central-visual-order-list-panel,
+    html[data-global-appearance-frame="bracket"] [data-visual-scope="desktop-app"] .central-visual-order-detail-card,
+    html[data-global-appearance-frame="bracket"] [data-visual-scope="desktop-app"] .central-visual-order-list-card,
+    html[data-global-appearance-frame="bracket"] [data-visual-scope="desktop-app"] .central-visual-order-metric,
+    [data-appearance-preview-frame="bracket"]) {
+    background-image: linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), var(--card-material-image, none) !important;
+    background-size: min(36px, calc(var(--frame-tick-length) + 8px)) var(--frame-width), var(--frame-width) max(8px, calc(var(--frame-tick-length) - 6px)), min(36px, calc(var(--frame-tick-length) + 8px)) var(--frame-width), var(--frame-width) max(8px, calc(var(--frame-tick-length) - 6px)), min(36px, calc(var(--frame-tick-length) + 8px)) var(--frame-width), var(--frame-width) max(8px, calc(var(--frame-tick-length) - 6px)), min(36px, calc(var(--frame-tick-length) + 8px)) var(--frame-width), var(--frame-width) max(8px, calc(var(--frame-tick-length) - 6px)), 100% 100% !important;
+    background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom, center !important;
+    background-repeat: no-repeat !important;
+  }
+
+  :where(html[data-global-appearance-frame="double"] [data-visual-scope="desktop-app"] [data-slot="card"],
+    html[data-global-appearance-frame="double"] [data-visual-scope="desktop-app"] .project-room-card,
+    html[data-global-appearance-frame="double"] [data-visual-scope="desktop-app"] .room-list-card,
+    html[data-global-appearance-frame="double"] [data-visual-scope="desktop-app"] .central-visual-order-hero,
+    html[data-global-appearance-frame="double"] [data-visual-scope="desktop-app"] .central-visual-order-list-panel,
+    html[data-global-appearance-frame="double"] [data-visual-scope="desktop-app"] .central-visual-order-detail-card,
+    [data-appearance-preview-frame="double"]) {
+    border-style: double !important;
+  }
+
+  :where(html[data-global-appearance-frame="rails"] [data-visual-scope="desktop-app"] [data-slot="card"],
+    html[data-global-appearance-frame="rails"] [data-visual-scope="desktop-app"] .project-room-card,
+    html[data-global-appearance-frame="rails"] [data-visual-scope="desktop-app"] .room-list-card,
+    html[data-global-appearance-frame="rails"] [data-visual-scope="desktop-app"] .central-visual-order-hero,
+    html[data-global-appearance-frame="rails"] [data-visual-scope="desktop-app"] .central-visual-order-list-panel,
+    html[data-global-appearance-frame="rails"] [data-visual-scope="desktop-app"] .central-visual-order-detail-card,
+    [data-appearance-preview-frame="rails"]) {
+    border-color: transparent !important;
+    background-image: linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), var(--card-material-image, none) !important;
+    background-size: var(--frame-width) 100%, var(--frame-width) 100%, 100% 100% !important;
+    background-position: left top, right top, center !important;
+    background-repeat: no-repeat !important;
+  }
+
+  :where(html[data-global-button-style] [data-visual-scope="desktop-app"] [data-slot="button"]) {
+    border-radius: var(--button-radius) !important;
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  }
+
+  :where(html[data-global-button-style="gradient"] [data-visual-scope="desktop-app"] [data-slot="button"][data-button-variant="default"],
+    html[data-global-button-style="gradient"] [data-visual-scope="desktop-app"] [data-slot="button"][data-button-variant="secondary"]) {
+    border-color: var(--accent-primary) !important;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)) !important;
+    color: var(--accent-contrast) !important;
+    box-shadow: 0 0 var(--button-glow) color-mix(in srgb, var(--accent-primary) 32%, transparent) !important;
+  }
+
+  :where(html[data-global-button-style="outline"] [data-visual-scope="desktop-app"] [data-slot="button"][data-button-variant="default"],
+    html[data-global-button-style="outline"] [data-visual-scope="desktop-app"] [data-slot="button"][data-button-variant="secondary"]) {
+    border: 1px solid var(--accent-primary) !important;
+    background: color-mix(in srgb, var(--accent-primary) 8%, transparent) !important;
+    color: var(--accent-secondary) !important;
+    box-shadow: 0 0 var(--button-glow) color-mix(in srgb, var(--accent-primary) 20%, transparent) !important;
+  }
+
+  :where(html[data-global-button-style="glass"] [data-visual-scope="desktop-app"] [data-slot="button"][data-button-variant="default"],
+    html[data-global-button-style="glass"] [data-visual-scope="desktop-app"] [data-slot="button"][data-button-variant="secondary"]) {
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 50%, transparent) !important;
+    background: color-mix(in srgb, var(--accent-primary) 15%, transparent) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, white 12%, transparent), 0 0 var(--button-glow) color-mix(in srgb, var(--accent-primary) 22%, transparent) !important;
+  }
+
+  :where(html[data-global-button-style="cut"] [data-visual-scope="desktop-app"] [data-slot="button"][data-button-variant="default"],
+    html[data-global-button-style="cut"] [data-visual-scope="desktop-app"] [data-slot="button"][data-button-variant="secondary"]) {
+    border-color: var(--accent-primary) !important;
+    border-radius: 0 !important;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)) !important;
+    color: var(--accent-contrast) !important;
+    clip-path: polygon(0 0, calc(100% - var(--button-radius)) 0, 100% var(--button-radius), 100% 100%, var(--button-radius) 100%, 0 calc(100% - var(--button-radius)));
+    box-shadow: 0 0 var(--button-glow) color-mix(in srgb, var(--accent-primary) 30%, transparent) !important;
+  }
+
+  :where(.appearance-control-room .appearance-preview-button[data-appearance-button-style="gradient"],
+    .appearance-control-room .appearance-preview-button[data-appearance-button-style="cut"]) {
+    border: 1px solid var(--preview-button-primary);
+    background: linear-gradient(135deg, var(--preview-button-primary), var(--preview-button-secondary));
+    color: var(--preview-button-text);
+    box-shadow: 0 0 var(--preview-button-glow) color-mix(in srgb, var(--preview-button-primary) 32%, transparent);
+  }
+  :where(.appearance-control-room .appearance-preview-button[data-appearance-button-style="outline"]) {
+    border: 1px solid var(--preview-button-primary);
+    background: color-mix(in srgb, var(--preview-button-primary) 8%, transparent);
+    color: var(--preview-button-secondary);
+    box-shadow: 0 0 var(--preview-button-glow) color-mix(in srgb, var(--preview-button-primary) 20%, transparent);
+  }
+  :where(.appearance-control-room .appearance-preview-button[data-appearance-button-style="glass"]) {
+    border: 1px solid color-mix(in srgb, var(--preview-button-primary) 50%, transparent);
+    background: color-mix(in srgb, var(--preview-button-primary) 15%, transparent);
+    color: var(--text-primary);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 var(--preview-button-glow) color-mix(in srgb, var(--preview-button-primary) 22%, transparent);
+  }
+  :where(.appearance-control-room .appearance-preview-button[data-appearance-button-style="cut"]) {
+    border-radius: 0 !important;
+    clip-path: polygon(0 0, calc(100% - var(--button-radius)) 0, 100% var(--button-radius), 100% 100%, var(--button-radius) 100%, 0 calc(100% - var(--button-radius)));
   }
 }

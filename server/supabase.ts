@@ -1,3 +1,5 @@
+import { APPEARANCE_SCOPE_KEY, normalizeAppearanceDocument, normalizeGlobalAppearanceData, type AppearanceDocument, type GlobalAppearanceData } from "../shared/appearance";
+
 export type LiveOrderItem = { id?: number; order_id?: number | null; product_id?: number | null; sku?: string | null; th_name?: string | null; product_name?: string | null; label_display?: string | null; emoji?: string | null; extracted_emoji?: string | null; display_for_packer?: string | null; telegram_final_mapped?: string | null; quantity?: number | null; qty?: number | null; extracted_qty?: number | null; unit_price?: number | null; expected_cod?: number | null; stock_qty?: number | null; stock_status?: string | null; raw_product_text?: string | null; raw_product_text_norm?: string | null; mapping_status?: string | null; parser_confidence?: number | null; match_method?: string | null; candidate_skus?: unknown; evidence_sources?: unknown; reject_reason?: string | null };
 export type LiveOrder = { id: number; upsert_key: string | null; order_number: string; order_date: string | null; order_time: string | null; order_time_display?: string | null; created_at: string | null; updated_at: string | null; customer_name: string | null; facebook_name: string | null; phone: string | null; full_address: string | null; address_line_1?: string | null; address_line_2?: string | null; district?: string | null; amphoe?: string | null; province?: string | null; zipcode?: string | null; address_display_packer: string | null; page_name: string | null; page_id: string | null; thread_id: string | null; threadId: string | null; recipient_id: string | null; cod_amount: number | null; expected_cod: number | null; sku: string | null; th_name: string | null; emoji: string | null; display_for_packer: string | null; label_display: string | null; telegram_status: string | null; order_status: string | null; audit_status: string | null; audit_flags: string | null; cod_check_status: string | null; is_ready_to_pack: boolean; telegram_message: string | null; telegram_copy_text: string | null; telegram_chat_id: string | null; source_text: string | null; raw_text_with_phone: string | null; raw_text_with_phone_timed: string | null; full_chunk_text: string | null; chat_timeline: string[]; items_json?: unknown; items_text?: string | null; items_count?: number | null; total_quantity?: number | null; items: LiveOrderItem[] };
 export type LiveOrderStats = { total: number; mapped: number; review: number; codCheck: number; sent: number; pages: number };
@@ -43,7 +45,66 @@ export function getServerProjectStatus() {
     trackingParcel: has(process.env.TRACKING_SUPABASE_URL, process.env.TRACKING_SUPABASE_SERVICE_ROLE_KEY),
     vault: has(process.env.VAULT_SUPABASE_URL, process.env.VAULT_SUPABASE_SERVICE_ROLE_KEY),
     chat: has(process.env.CHAT_SUPABASE_URL, process.env.CHAT_SUPABASE_SERVICE_ROLE_KEY),
+    appearance: has(process.env.APPEARANCE_SUPABASE_URL || "https://ukinvhhorxmeeksnwrdh.supabase.co", process.env.APPEARANCE_SUPABASE_SERVICE_ROLE_KEY),
   };
+}
+
+const DEFAULT_APPEARANCE_SUPABASE_URL = "https://ukinvhhorxmeeksnwrdh.supabase.co";
+function appearanceServerConfig() {
+  const rawUrl = process.env.APPEARANCE_SUPABASE_URL?.trim() || DEFAULT_APPEARANCE_SUPABASE_URL;
+  const key = process.env.APPEARANCE_SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!key) throw new Error("Appearance server credentials are not configured");
+  let parsed: URL;
+  try { parsed = new URL(rawUrl); } catch { throw new Error("APPEARANCE_SUPABASE_URL is not a valid URL"); }
+  if (parsed.protocol !== "https:" || parsed.hostname !== "ukinvhhorxmeeksnwrdh.supabase.co") {
+    throw new Error("Appearance Supabase URL must target the configured BB STORE appearance project");
+  }
+  return { baseUrl: parsed.toString().replace(/\/$/, ""), key };
+}
+
+async function appearanceRequest(path: string, method: "GET" | "POST", body?: unknown) {
+  const { baseUrl, key } = appearanceServerConfig();
+  const response = await fetch(`${baseUrl}/rest/v1/${path}`, {
+    method,
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      Accept: "application/json",
+      ...(body === undefined ? {} : { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=representation" }),
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  const text = await response.text();
+  if (!response.ok) throw new Error(`Appearance Supabase returned HTTP ${response.status}: ${text.slice(0, 400)}`);
+  try { return text ? JSON.parse(text) as unknown : null; }
+  catch { throw new Error("Appearance Supabase returned invalid JSON"); }
+}
+
+export function getAppearanceServerStatus() {
+  try { appearanceServerConfig(); return true; }
+  catch { return false; }
+}
+
+export async function readGlobalAppearance(): Promise<GlobalAppearanceData> {
+  const [options, settings] = await Promise.all([
+    appearanceRequest("appearance_options?select=group_key,option_key,display_name,description,sort_order,is_enabled,payload&is_enabled=eq.true&order=group_key.asc,sort_order.asc&limit=500", "GET"),
+    appearanceRequest(`appearance_settings?scope_key=eq.${encodeURIComponent(APPEARANCE_SCOPE_KEY)}&select=scope_key,source_preset_key,schema_version,appearance,updated_at&limit=1`, "GET"),
+  ]);
+  const setting = Array.isArray(settings) ? settings[0] : null;
+  return normalizeGlobalAppearanceData(options, setting);
+}
+
+export async function saveGlobalAppearance(value: unknown) {
+  const appearance: AppearanceDocument = normalizeAppearanceDocument(value);
+  const rows = await appearanceRequest("appearance_settings?on_conflict=scope_key", "POST", {
+    scope_key: APPEARANCE_SCOPE_KEY,
+    source_preset_key: "bb-store-central-control-room",
+    schema_version: 1,
+    appearance,
+    updated_at: new Date().toISOString(),
+  });
+  const row = Array.isArray(rows) ? rows[0] : null;
+  return { saved: true, scopeKey: APPEARANCE_SCOPE_KEY, appearance: row && typeof row === "object" ? normalizeAppearanceDocument((row as Record<string, unknown>).appearance) : appearance };
 }
 const PROJECT_TABLES: Record<SupabaseProject, ReadonlySet<string>> = {
   main: new Set([
@@ -66,7 +127,9 @@ const PROJECT_TABLES: Record<SupabaseProject, ReadonlySet<string>> = {
   ]),
   vault: new Set([
     "🛒product_master", "inventory", "product_aliases", "product_map_master",
-    "app_chat_frames", "app_customization_selections", "app_backgrounds", "app_sounds", "app_themes", "chat_product_highlights",
+    // Mobile Inbox keeps its legacy theme catalog and per-room selection path; desktop uses appearance_* instead.
+    "app_themes", "app_backgrounds", "app_customization_selections",
+    "app_chat_frames", "app_sounds", "chat_product_highlights",
     "sales_script_cards", "order_deck_customer_scripts", "thailand_address_master",
   ]),
   chat: new Set([
@@ -84,8 +147,8 @@ const STAFF_READ_COLUMNS: Record<string, ReadonlySet<string>> = {
   "vault:order_deck_customer_scripts": new Set(["id", "app_key", "legacy_id", "title", "script_text", "stage", "situation", "situation_tags", "product_sku", "status", "sort_order", "created_at", "updated_at"]),
   "vault:app_backgrounds": new Set(["background_key", "name", "description", "background_type", "config", "is_enabled", "sort_order"]),
   "vault:app_themes": new Set(["theme_key", "name", "description", "background_color", "surface_color", "primary_color", "accent_color", "border_style", "button_style", "radius", "glow", "motion_enabled", "is_enabled", "sort_order", "version"]),
-  "vault:app_chat_frames": new Set(["frame_key", "name", "description", "is_enabled", "sort_order"]),
   "vault:app_customization_selections": new Set(["app_key", "scope_key", "asset_type", "asset_key", "is_active", "updated_by", "updated_at"]),
+  "vault:app_chat_frames": new Set(["frame_key", "name", "description", "is_enabled", "sort_order"]),
 };
 export function canStaffExecuteProjectQuery(input: { project: SupabaseProject; table: string; method: string; params?: Record<string, string> }) {
   if (input.method !== "GET" && input.method !== "HEAD") return false;
@@ -97,32 +160,6 @@ export function canStaffExecuteProjectQuery(input: { project: SupabaseProject; t
   const limit = Number(input.params?.limit);
   const offset = Number(input.params?.offset ?? "0");
   return Number.isInteger(limit) && limit > 0 && limit <= 500 && Number.isInteger(offset) && offset >= 0 && offset <= 5000;
-}
-export function canStaffPersistAppearance(input: { project: SupabaseProject; table: string; method: string; params?: Record<string, string>; body?: unknown }) {
-  if (input.project !== "vault" || input.table !== "app_customization_selections") return false;
-  const params = input.params ?? {};
-  const allowedTypes = new Set(["theme", "frame", "atmosphere", "card_style", "background"]);
-  const allowedScopes = new Set(["global", "orders", "chats", "parcel-mapping", "warp-drive", "telegram-delivery", "alert-room", "blackbox", "stock-room", "order-history", "secret-gallery"]);
-  if (input.method === "POST") {
-    if (params.on_conflict !== "app_key,scope_key,asset_type") return false;
-    const rows = Array.isArray(input.body) ? input.body : [input.body];
-    return rows.length > 0 && rows.length <= 6 && rows.every(row => {
-      if (!row || typeof row !== "object") return false;
-      const value = row as Record<string, unknown>;
-      return value.app_key === "BB_STORE" && typeof value.scope_key === "string" && allowedScopes.has(value.scope_key)
-        && typeof value.asset_type === "string" && allowedTypes.has(value.asset_type)
-        && typeof value.asset_key === "string" && value.asset_key.length > 0 && value.asset_key.length <= 160
-        && value.is_active === true;
-    });
-  }
-  if (input.method === "DELETE") {
-    const scope = params.scope_key?.replace(/^eq\./, "");
-    const app = params.app_key?.replace(/^eq\./, "");
-    const type = params.asset_type?.replace(/^eq\./, "");
-    return app === "BB_STORE" && typeof scope === "string" && allowedScopes.has(scope)
-      && (type === undefined || allowedTypes.has(type));
-  }
-  return false;
 }
 export function canStaffUploadVaultStorage(input: { operation: string; bucket: string; path?: string; contentBase64?: string; contentType?: string; upsert?: boolean }) {
   const path = (input.path ?? "").trim().replace(/^\/+/, "");
@@ -284,7 +321,6 @@ const PROJECT_CONNECTION_CHECKS: Partial<Record<SupabaseProject, Array<{ table: 
     { table: "thailand_address_master", label: "Thai Address Master" },
     { table: "sales_script_cards", label: "Sales Script Cards" },
     { table: "order_deck_customer_scripts", label: "Order Deck Customer Scripts" },
-    { table: "app_themes", label: "Themes" },
     { table: "app_chat_frames", label: "Chat Frames" },
     { table: "app_sounds", label: "Sounds" },
   ],
