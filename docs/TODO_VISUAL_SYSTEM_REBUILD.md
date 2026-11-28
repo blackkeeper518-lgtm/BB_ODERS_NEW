@@ -2,7 +2,7 @@
 
 > เป้าหมาย: แทนที่ Visual/Appearance layer เดิมด้วย Central Visual System ชุดเดียวทั้งเว็บ โดยไม่แตะ business logic, source-of-truth, database workflow หรือ Mobile Inbox ที่ใช้งานดีอยู่แล้ว
 >
-> สถานะเริ่มต้น: **PLAN ONLY — ยังไม่เริ่มรื้อโค้ด**
+> สถานะ: **BRANCH PREPARED — ยังไม่ได้ migrate หรือรื้อ visual code ของห้องใด**
 
 ## หลักการล็อกตายตัว
 
@@ -14,6 +14,14 @@
 - [ ] ระบบใหม่ต้องคุมจากค่ากลางจริง ไม่ใช่เพิ่ม CSS override ทับของเก่า
 - [ ] ก่อนลบระบบเก่าต้องพิสูจน์ว่าทุกห้องที่อยู่ในขอบเขตย้ายมาใช้ระบบใหม่แล้ว
 - [ ] ทุกระยะต้อง build, diff check และตรวจ visual ก่อนเดินต่อ
+
+## กติกาย้ายและถอดของเก่ารายห้อง
+
+- ย้ายทีละห้อง และถือว่าห้องนั้นยังไม่เสร็จจนกว่าจะเปลี่ยนมาใช้ Central Visual System และลบ visual implementation เดิมที่เป็นของห้องนั้นออกจาก source/runtime แล้ว
+- ใน migration เดียวกัน ให้ลบ selector, class, inline style, theme override และ import เฉพาะห้องที่หมดหน้าที่ หลังตรวจการใช้งานใหม่ครบแล้ว ห้ามปล่อยระบบเก่าและใหม่ทำงานซ้อนกันเป็น fallback
+- ก่อนแก้ ให้ทำรายการ selector/component เดิมของห้องนั้น และค้นหา consumer ด้วย `rg`/`git grep`; ถ้ามี style ที่ใช้ร่วมกับห้องอื่น ให้แยกส่วนที่เป็นของห้องที่ย้ายออกก่อน ห้ามลบ style ที่ห้องยังไม่ย้ายต้องใช้
+- ห้ามลบหรือเปลี่ยน visual implementation ของห้องที่ยังไม่ถึงคิว และห้ามลบ shared legacy layer ทั้งเว็บจนกว่าจะผ่าน Phase 8
+- เกณฑ์ปิดงานรายห้อง: ไม่มี consumer ของ legacy style เฉพาะห้องนั้น, visual states และ responsive ผ่าน, build/test ผ่าน และ diff ยืนยันว่า business logic ไม่เปลี่ยน
 
 ## ขอบเขตห้อง
 
@@ -38,8 +46,8 @@
 
 # Phase 0 · Baseline และแผน rollback
 
-- [ ] สร้าง branch สำหรับ Visual System rebuild แยกจาก branch production/current fix
-- [ ] สร้าง baseline commit ก่อนรื้อ
+- [x] สร้าง branch `visual-system-rebuild` จาก `main` แยกจาก branch production/current fix
+- [x] กำหนด `1b1b9f9` จาก `main` เป็น baseline commit ก่อนรื้อ
 - [ ] บันทึกรายชื่อ route และห้องทั้งหมด
 - [ ] บันทึก screenshot baseline ของ Desktop และ Mobile ที่สำคัญ
 - [ ] บันทึก CSS/runtime entry points ที่มีอยู่ในปัจจุบัน
@@ -162,9 +170,12 @@
 
 สำหรับแต่ละห้อง:
 
+- [ ] บันทึก selector/component/theme override เดิมของห้อง และตรวจ consumer ก่อนแก้
 - [ ] ระบุ root wrapper ของห้อง
 - [ ] ระบุ card/panel/list/detail ที่ต้องย้าย
 - [ ] เปลี่ยน visual wrapper โดยไม่เปลี่ยน query หรือ action
+- [ ] ลบ selector/class/inline style/theme override/import เดิมที่เป็นของห้องนั้นใน migration เดียวกัน หลังยืนยันว่าไม่มี consumer ที่ต้องใช้แล้ว
+- [ ] ใช้ `rg`/`git grep` ยืนยันว่าไม่มี consumer ของ legacy visual เฉพาะห้องที่ย้าย; ถ้ายังมี consumer ห้องอื่น ให้คงเฉพาะส่วน shared ที่จำเป็นและอย่าครอบห้องที่ย้าย
 - [ ] ลบสีพื้น hard-coded ที่ขัดกับ contract เฉพาะจุด
 - [ ] ย้าย border/shadow/radius/spacing เข้า token
 - [ ] ตรวจ empty/loading/error/selected/hover states
