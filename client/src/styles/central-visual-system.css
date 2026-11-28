@@ -388,15 +388,26 @@
  * classes, but their material, frame and navigation state come from here. */
 @layer central-visual.structure {
   :where([data-visual-scope="desktop-app"].central-visual-shell) {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
     min-height: 100dvh;
-    height: 100%;
+    height: 100dvh;
     overflow: hidden;
     background: var(--app-canvas) !important;
   }
 
+  :where([data-visual-scope="desktop-app"].central-visual-shell > div.relative:first-child) {
+    flex: 0 0 auto;
+    min-width: 0;
+    height: 100%;
+  }
+
   :where([data-visual-scope="desktop-app"] .central-visual-provider) {
     min-height: 100dvh;
-    height: 100%;
+    height: 100dvh;
     background-color: var(--app-canvas) !important;
   }
 
@@ -421,7 +432,10 @@
   }
 
   :where([data-visual-scope="desktop-app"] .central-visual-inset) {
+    flex: 1 1 0% !important;
     min-height: 0 !important;
+    min-width: 0 !important;
+    width: auto !important;
     height: 100% !important;
     overflow: hidden !important;
     background: transparent !important;

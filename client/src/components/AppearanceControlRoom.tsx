@@ -20,8 +20,9 @@ const GROUP_LABELS: Record<AppearanceGroup, string> = {
   card_material: "Card Material · วัสดุการ์ด",
   frame: "Frame · ขอบและกรอบ",
   state: "State · สีสถานะ",
-  button_style: "Button Style · ปุ่ม",
+  button_style: "Button Lab · รูปแบบปุ่ม",
 };
+const LAYER_GROUPS = APPEARANCE_GROUPS.filter(group => group !== "button_style");
 const CONTROL_LABELS: Array<{ key: keyof AppearanceDocument["controls"]; label: string; min: number; max: number; step: number }> = [
   { key: "cardRadiusPx", label: "ความโค้งการ์ด", min: 0, max: 48, step: 1 },
   { key: "cardGlowPx", label: "เงา/Glow การ์ด", min: 0, max: 80, step: 1 },
@@ -35,6 +36,73 @@ const CONTROL_LABELS: Array<{ key: keyof AppearanceDocument["controls"]; label: 
 function SelectedOption({ data, group }: { data: GlobalAppearanceData; group: AppearanceGroup }) {
   const key = data.settings.appearance.layers[group];
   return <>{data.options.find(option => option.group_key === group && option.option_key === key)?.display_name ?? key}</>;
+}
+
+function AppearanceOptionCard({
+  data,
+  draft,
+  group,
+  optionKey,
+  selected,
+  onSelect,
+}: {
+  data: GlobalAppearanceData;
+  draft: AppearanceDocument;
+  group: AppearanceGroup;
+  optionKey: string;
+  selected: boolean;
+  onSelect: (key: string) => void;
+}) {
+  const option = data.options.find(item => item.group_key === group && item.option_key === optionKey);
+  if (!option) return null;
+  const candidate: AppearanceDocument = { ...draft, layers: { ...draft.layers, [group]: optionKey } };
+  const tokens = resolveAppearanceTokens({ ...data, settings: { ...data.settings, appearance: candidate } });
+  const accent = tokens["--accent-primary"] ?? "#42dff5";
+  const accentSecondary = tokens["--accent-secondary"] ?? "#b38aff";
+  const cardStyle = {
+    "--frame-color": tokens["--frame-color"] ?? accent,
+    "--frame-width": tokens["--frame-width"] ?? "1px",
+    "--frame-tick-length": tokens["--frame-tick-length"] ?? "16px",
+    "--card-material-image": tokens["--card-material-image"] ?? "none",
+    "--button-radius": tokens["--button-radius"] ?? "8px",
+    "--button-glow": tokens["--button-glow"] ?? "10px",
+    "--preview-button-primary": accent,
+    "--preview-button-secondary": accentSecondary,
+    "--preview-button-text": tokens["--accent-contrast"] ?? "#071018",
+    backgroundColor: tokens["--app-canvas"] ?? "#080d16",
+    backgroundImage: `linear-gradient(${tokens["--app-background-overlay"] ?? "rgba(0,0,0,0)"}, ${tokens["--app-background-overlay"] ?? "rgba(0,0,0,0)"}), ${tokens["--app-background-layers"] ?? "none"}`,
+    backgroundSize: `auto, ${tokens["--app-background-size"] ?? "auto"}`,
+    borderColor: tokens["--frame-color"] ?? accent,
+    borderWidth: tokens["--frame-width"] ?? "1px",
+    borderStyle: tokens["--frame-style"] ?? "solid",
+    borderRadius: tokens["--card-radius"] ?? "12px",
+    boxShadow: tokens["--card-shadow"] ?? "none",
+    color: tokens["--text-primary"] ?? "#eff3f7",
+  } as CSSProperties;
+  const buttonStyle = { borderRadius: tokens["--button-radius"] ?? "8px" } as CSSProperties;
+
+  return <button
+    type="button"
+    aria-pressed={selected}
+    onClick={() => onSelect(option.option_key)}
+    className={`appearance-option-card group text-left ${selected ? "is-selected" : ""}`}
+  >
+    <div className="appearance-option-preview" data-appearance-preview-frame={candidate.layers.frame} style={cardStyle}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-mono text-[8px] font-semibold tracking-[.16em]" style={{ color: accentSecondary }}>BB STORE · LIVE SAMPLE</span>
+        {group === "button_style" ? <span data-appearance-button-style={option.option_key} className="appearance-preview-button px-2 py-1 text-[8px] font-bold" style={buttonStyle}>ยืนยัน</span> : <span className="h-2 w-2 rounded-full" style={{ background: accent, boxShadow: `0 0 10px ${accent}` }} />}
+      </div>
+      <div className="mt-3 rounded-md border p-2" style={{ background: tokens["--card-surface"] ?? "#101a28", borderColor: tokens["--card-border"] ?? accent, borderRadius: tokens["--card-radius"] ?? "10px" }}>
+        <div className="mb-2 h-1.5 w-2/5 rounded-full" style={{ background: accent }} />
+        <div className="space-y-1"><div className="h-1 w-full rounded-full bg-white/20" /><div className="h-1 w-3/5 rounded-full bg-white/10" /></div>
+      </div>
+      <div className="mt-2 flex gap-1.5"><span className="h-1.5 flex-1 rounded-full" style={{ background: accent }} /><span className="h-1.5 flex-1 rounded-full" style={{ background: accentSecondary }} /><span className="h-1.5 flex-1 rounded-full" style={{ background: tokens["--state-success"] ?? "#5ee6a8" }} /></div>
+    </div>
+    <div className="flex min-w-0 items-start justify-between gap-2 p-3">
+      <span className="min-w-0"><span className="block truncate text-xs font-semibold text-white">{option.display_name}</span><span className="mt-1 block line-clamp-2 text-[10px] leading-4 text-white/50">{option.description || option.option_key}</span></span>
+      <span className={`shrink-0 rounded-md border px-1.5 py-1 font-mono text-[8px] tracking-wide ${selected ? "border-cyan-200/60 bg-cyan-300/15 text-cyan-100" : "border-white/10 text-white/35"}`}>{selected ? "DRAFT" : "SELECT"}</span>
+    </div>
+  </button>;
 }
 
 export function AppearanceControlRoom() {
@@ -80,11 +148,11 @@ export function AppearanceControlRoom() {
   } as CSSProperties;
   const updateLayer = (group: AppearanceGroup, optionKey: string) => {
     setDraft(current => ({ ...current, layers: { ...current.layers, [group]: optionKey } }));
-    setNotice("มี Draft ใหม่ · ยังไม่เปลี่ยนค่ากลางจนกดบันทึก");
+    setNotice("มี Draft ใหม่ · Preview เปลี่ยนทันที · กดบันทึกเพื่อใช้กับทุกหน้า desktop");
   };
   const updateControl = (key: keyof AppearanceDocument["controls"], value: number) => {
     setDraft(current => ({ ...current, controls: { ...current.controls, [key]: value } }));
-    setNotice("มี Draft ใหม่ · ยังไม่เปลี่ยนค่ากลางจนกดบันทึก");
+    setNotice("มี Draft ใหม่ · Preview เปลี่ยนทันที · กดบันทึกเพื่อใช้กับทุกหน้า desktop");
   };
   const save = async (appearance = draft, reset = false) => {
     setBusy(true);
@@ -104,25 +172,33 @@ export function AppearanceControlRoom() {
   };
   const restoreDefaults = () => { setDraft(DEFAULT_APPEARANCE); void save(DEFAULT_APPEARANCE, true); };
 
+  const renderChoices = (group: AppearanceGroup) => {
+    const options = data?.options.filter(option => option.group_key === group) ?? [];
+    if (!options.length) return <p className="rounded-xl border border-dashed border-white/15 p-4 text-xs text-white/45">ยังไม่มีตัวเลือกของชั้นนี้ใน appearance catalog</p>;
+    return <div className="appearance-choice-grid">{options.map(option => <AppearanceOptionCard key={`${group}-${option.option_key}`} data={data!} draft={draft} group={group} optionKey={option.option_key} selected={draft.layers[group] === option.option_key} onSelect={key => updateLayer(group, key)} />)}</div>;
+  };
+
   return <section className="appearance-control-room overflow-hidden rounded-[28px] border border-cyan-300/20 bg-[#07101c]/90 shadow-[0_0_45px_rgba(34,211,238,.08)]">
     <header className="border-b border-cyan-300/15 bg-[#07101c]/95 p-5 backdrop-blur">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[.28em] text-cyan-300/80">CENTRAL APPEARANCE · SEPARATE SERVER PROJECT</p>
           <h2 className="mt-1 text-xl font-semibold text-white">ศูนย์ควบคุมหน้าตาระบบ · ค่ากลางชุดเดียว</h2>
-          <p className="mt-2 max-w-3xl text-xs leading-5 text-cyan-100/60">ทุกหน้า desktop อ่าน JSONB แถวเดียวจาก <code>appearance_settings</code> และตัวเลือกจาก <code>appearance_options</code> ผ่าน Server · ไม่แยกค่าตามห้อง · ข้อมูลธุรกิจ 4 โซนไม่เปลี่ยน</p>
+          <p className="mt-2 max-w-3xl text-xs leading-5 text-cyan-100/60">เลือก 6 ชั้นด้วยการ์ดพรีวิว แล้วปรับปุ่มใน Button Lab · ทุกหน้า desktop ใช้ JSONB กลางจาก <code>appearance_settings</code> และตัวเลือกจาก <code>appearance_options</code> · Mobile Inbox และข้อมูลธุรกิจ 4 โซนคงเดิม</p>
         </div>
         <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] ${connected ? "border-emerald-300/25 bg-emerald-300/[.06] text-emerald-200" : "border-amber-300/25 bg-amber-300/[.06] text-amber-100"}`}><ShieldCheck className="h-3.5 w-3.5" />{connected ? "SERVER · CONNECTED" : "SERVER · CHECK REQUIRED"}</span>
       </div>
     </header>
-    <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_minmax(300px,420px)]">
-      <div className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2">
-          {APPEARANCE_GROUPS.map(group => {
-            const options = data?.options.filter(option => option.group_key === group) ?? [];
-            return <label key={group} className="grid gap-1 text-[11px] text-cyan-100/70"><span>{GROUP_LABELS[group]}</span><select value={draft.layers[group]} onChange={event => updateLayer(group, event.target.value)} disabled={!data || busy || !options.length} className="h-10 rounded-lg border border-cyan-300/20 bg-black/35 px-2 text-xs text-white outline-none focus:border-cyan-200/65"><option value={draft.layers[group]}>{options.length ? "เลือกค่าจาก catalog" : "ยังไม่มีตัวเลือกใน catalog"}</option>{options.map(option => <option key={option.option_key} value={option.option_key}>{option.display_name} · {option.option_key}</option>)}</select>{options.find(option => option.option_key === draft.layers[group])?.description ? <small className="text-[10px] text-white/40">{options.find(option => option.option_key === draft.layers[group])?.description}</small> : null}</label>;
-          })}
-        </div>
+    <div className="grid gap-5 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,420px)] lg:p-5">
+      <div className="min-w-0 space-y-5">
+        {LAYER_GROUPS.map((group, index) => <section key={group} className="appearance-layer-section">
+          <div className="mb-3 flex items-end justify-between gap-3"><div><p className="font-mono text-[9px] tracking-[.18em] text-cyan-200/50">LAYER 0{index + 1}</p><h3 className="mt-1 text-sm font-semibold text-white">{GROUP_LABELS[group]}</h3></div><span className="text-[9px] text-white/35">เลือกการ์ดเพื่อดู Preview</span></div>
+          {renderChoices(group)}
+        </section>)}
+        <section className="appearance-layer-section appearance-button-lab">
+          <div className="mb-3 flex items-end justify-between gap-3"><div><p className="font-mono text-[9px] tracking-[.18em] text-fuchsia-200/55">LAB 07</p><h3 className="mt-1 text-sm font-semibold text-white">Button Lab · รูปทรงและผิวปุ่ม</h3></div><span className="text-[9px] text-white/35">พรีวิวปุ่มแต่ละแบบ</span></div>
+          {renderChoices("button_style")}
+        </section>
         <div className="grid gap-3 rounded-2xl border border-white/10 bg-black/20 p-4 sm:grid-cols-2">
           {CONTROL_LABELS.map(control => <label key={control.key} className="grid gap-1.5 text-[11px] text-cyan-100/70"><span className="flex justify-between gap-2"><span>{control.label}</span><strong className="font-mono text-cyan-100">{draft.controls[control.key]}{control.key === "backgroundOpacity" ? "" : " px"}</strong></span><input type="range" min={control.min} max={control.max} step={control.step} value={draft.controls[control.key]} onChange={event => updateControl(control.key, Number(event.target.value))} disabled={busy} className="accent-cyan-300" /></label>)}
         </div>
@@ -137,7 +213,7 @@ export function AppearanceControlRoom() {
         </div>
         <p role="status" className="min-h-5 text-xs text-cyan-100/70">{notice}</p>
       </div>
-      <div className="rounded-2xl border border-cyan-300/20 p-4" style={{ backgroundColor: previewTokens["--app-canvas"] ?? "#060913", backgroundImage: `linear-gradient(${previewTokens["--app-background-overlay"] ?? "rgba(2, 3, 6, 0)"}, ${previewTokens["--app-background-overlay"] ?? "rgba(2, 3, 6, 0)"}), ${previewTokens["--app-background-layers"] ?? "none"}`, backgroundSize: `auto, ${previewTokens["--app-background-size"] ?? "auto"}` }}>
+      <div className="min-w-0 self-start rounded-2xl border border-cyan-300/20 p-4 lg:sticky lg:top-4" style={{ backgroundColor: previewTokens["--app-canvas"] ?? "#060913", backgroundImage: `linear-gradient(${previewTokens["--app-background-overlay"] ?? "rgba(2, 3, 6, 0)"}, ${previewTokens["--app-background-overlay"] ?? "rgba(2, 3, 6, 0)"}), ${previewTokens["--app-background-layers"] ?? "none"}`, backgroundSize: `auto, ${previewTokens["--app-background-size"] ?? "auto"}` }}>
         <div className="mb-3 flex items-center justify-between text-[9px] uppercase tracking-[.2em] text-cyan-100/65"><span>GLOBAL PREVIEW</span><span className="text-emerald-300">ALL DESKTOP AREAS</span></div>
         <div data-appearance-preview-frame={draft.layers.frame} className="min-h-[250px] rounded-xl border p-4" style={{ ...previewFrameVariables, backgroundColor: previewTokens["--card-surface"] ?? "#11151b", backgroundImage: draft.layers.frame === "ticks" ? `${tickBackground}, ${previewTokens["--card-material-image"] ?? "none"}` : previewTokens["--card-material-image"] ?? "none", backgroundSize: tickBackgroundSize, backgroundPosition: tickBackgroundPosition, backgroundRepeat: "no-repeat", borderColor: previewTokens["--frame-color"] ?? "#ff4b4b", borderWidth: previewTokens["--frame-width"] ?? "1px", borderStyle: previewTokens["--frame-style"] ?? "solid", borderRadius: previewTokens["--card-radius"] ?? "12px", boxShadow: previewTokens["--card-shadow"] ?? "none", color: previewTokens["--text-primary"] ?? "#eff3f7" }}>
           <p className="font-mono text-[9px] tracking-[.2em]" style={{ color: previewTokens["--accent-secondary"] ?? "#ff9c54" }}>BB STORE · CENTRAL VISUAL PROFILE</p>

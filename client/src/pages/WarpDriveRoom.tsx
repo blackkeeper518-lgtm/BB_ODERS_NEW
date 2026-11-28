@@ -181,7 +181,7 @@ export default function WarpDriveRoom() {
 
   const statusClass = useMemo(() => statusTone === "error" ? "text-rose-300" : statusTone === "success" ? "text-lime-300" : statusTone === "working" ? "text-amber-200" : "text-cyan-200", [statusTone]);
 
-  return <div className="warp-drive-room min-h-full overflow-y-auto p-3 text-white sm:p-5 lg:p-8">
+  return <div className="warp-drive-room min-h-full min-w-0 overflow-x-hidden p-3 text-white sm:p-5 lg:p-8">
     <main className="mx-auto w-full max-w-[1080px] pb-10">
       <header className="warp-drive-topbar flex items-center justify-between gap-4 border-b border-cyan-300/15 pb-5">
         <div className="flex items-center gap-3 font-mono text-sm tracking-[.13em] text-cyan-300"><span className="grid h-8 w-8 place-items-center rounded-full border border-cyan-300 shadow-[0_0_18px_rgba(73,244,255,.35)]">✦</span><span>WARP DRIVE / OPS</span></div>
