@@ -115,6 +115,7 @@ describe("desktop and Mobile Inbox appearance boundary", () => {
     expect(roomStyles).toContain("--app-background-overlay");
     expect(roomStyles).toContain("--appearance-background-layers");
     expect(roomStyles).not.toContain('html[data-appearance-background-key="original-space"] .global-theme-runtime .secret-gallery-page');
+    expect(roomStyles).not.toContain("appearance-background-drift");
     expect(styles).toContain('[data-visual-scope="desktop-app"] [data-slot="button"]');
     expect(styles).toContain(':where([data-visual-scope="mobile-inbox"]) .central-visual-button');
     expect(bridge).toContain('document.querySelector<HTMLElement>(".global-theme-runtime")');
@@ -132,7 +133,13 @@ describe("desktop and Mobile Inbox appearance boundary", () => {
     expect(runtime).toContain("readGlobalAppearancePreview()");
     expect(runtime).toContain("draftAppearance");
     expect(runtime).toContain("const effectiveData = draftAppearance");
+    expect(runtime).toContain('event.source !== window.parent');
+    expect(runtime).toContain('event.data?.type !== "bb-global-appearance-preview"');
     expect(editor).toContain("setGlobalAppearancePreview(isDirty ? draft : null)");
+    expect(editor).toContain('type: "bb-global-appearance-preview"');
+    expect(editor).toContain('src={`${path}?appearancePreview=1`}');
+    expect(editor).toContain('label: "แชทลูกค้า · หน้าจริง"');
+    expect(editor).not.toContain("BB-26001");
     expect(editor).toContain("useEffect(() => () => setGlobalAppearancePreview(null), [])");
     expect(editor).toContain("onClick={cancelDraft}");
   });

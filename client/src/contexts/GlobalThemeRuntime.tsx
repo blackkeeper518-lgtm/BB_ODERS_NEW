@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { CYBER_THEME_PRESETS, DEFAULT_CYBER_THEME, type CyberTheme } from "@/lib/theme-lab";
 import { injectSkin, normalizeSkinRow, tacticalAudio, type SkinConfig, type SkinRow } from "@/lib/darkside-skin-engine";
 import { APPEARANCE_ARCHITECTURE_ENABLED, APPEARANCE_EVENT, appearanceCssVars, appearanceRoomFromPath, readAppliedAppearance, syncAppliedAppearances, syncBackgroundCatalog } from "@/lib/appearance-runtime";
-import { applyGlobalAppearanceTokens, clearGlobalAppearanceTokens, GLOBAL_APPEARANCE_EVENT, GLOBAL_APPEARANCE_PREVIEW_EVENT, readGlobalAppearanceFromServer, readGlobalAppearancePreview, type AppearanceDocument, type GlobalAppearanceData } from "@/lib/global-appearance";
+import { applyGlobalAppearanceTokens, clearGlobalAppearanceTokens, GLOBAL_APPEARANCE_EVENT, GLOBAL_APPEARANCE_PREVIEW_EVENT, normalizeAppearanceDocument, readGlobalAppearanceFromServer, readGlobalAppearancePreview, type AppearanceDocument, type GlobalAppearanceData } from "@/lib/global-appearance";
 import { resolveAppearanceTokens, type AppearanceOption } from "../../../shared/appearance";
 
 const GLOBAL_THEME_KEY = "st-bb-global-theme-key-v1";
@@ -146,6 +146,17 @@ export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) 
     window.addEventListener(GLOBAL_APPEARANCE_PREVIEW_EVENT, syncPreview);
     syncPreview();
     return () => window.removeEventListener(GLOBAL_APPEARANCE_PREVIEW_EVENT, syncPreview);
+  }, [isMobileInbox]);
+  useEffect(() => {
+    const isPreviewFrame = new URLSearchParams(window.location.search).get("appearancePreview") === "1";
+    if (!isPreviewFrame || isMobileInbox) return;
+    const receivePreview = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== window.parent) return;
+      if (event.data?.type !== "bb-global-appearance-preview") return;
+      setDraftAppearance(event.data.appearance ? normalizeAppearanceDocument(event.data.appearance) : null);
+    };
+    window.addEventListener("message", receivePreview);
+    return () => window.removeEventListener("message", receivePreview);
   }, [isMobileInbox]);
 
   const room = appearanceRoomFromPath(location);

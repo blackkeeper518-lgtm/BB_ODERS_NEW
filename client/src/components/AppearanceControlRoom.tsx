@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Check, Monitor, RotateCcw, Save, ShieldCheck, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -138,54 +138,42 @@ function AppearanceOptionCard({
   </button>;
 }
 
-function DesktopSystemPreview({ tokens, draft }: { tokens: Record<string, string>; draft: AppearanceDocument }) {
-  const primary = tokens["--accent-primary"] ?? "#ff4b4b";
-  const secondary = tokens["--accent-secondary"] ?? "#ff9c54";
-  const success = tokens["--state-success"] ?? "#28d7a3";
-  const warning = tokens["--state-warning"] ?? "#ffd166";
-  const danger = tokens["--state-danger"] ?? "#ff4b4b";
-  const panel = cardStyle(tokens);
-  const buttonStyle = {
-    "--button-radius": tokens["--button-radius"] ?? "8px",
-    "--preview-button-primary": primary,
-    "--preview-button-secondary": secondary,
-    "--preview-button-text": tokens["--accent-contrast"] ?? "#090611",
-    "--preview-button-glow": tokens["--button-glow"] ?? "12px",
-    borderRadius: tokens["--button-radius"] ?? "8px",
-  } as CSSProperties;
-  const sidebarStyle = { backgroundColor: tokens["--dark-base-0"], borderColor: `${primary}45`, color: tokens["--text-secondary"] } as CSSProperties;
-  const utilityStyle = { backgroundColor: tokens["--panel-surface"], borderColor: tokens["--panel-border"], color: tokens["--text-secondary"] } as CSSProperties;
-  const chip = (color: string): CSSProperties => ({ color, borderColor: `${color}55`, backgroundColor: `${color}15` });
+const REAL_PREVIEW_ROUTES = [
+  { path: "/chats", label: "แชทลูกค้า · หน้าจริง" },
+  { path: "/orders", label: "จัดการออเดอร์ · หน้าจริง" },
+  { path: "/warp-drive", label: "Warp Drive · หน้าจริง" },
+  { path: "/parcel-mapping", label: "จัดการพัสดุ · หน้าจริง" },
+];
 
-  return <section className="appearance-live-preview" style={sceneStyle(tokens)} aria-label="ตัวอย่างหน้าระบบ desktop แบบสด">
-    <div className="appearance-live-topbar" style={utilityStyle}>
-      <div className="appearance-live-brand"><span style={{ background: `linear-gradient(135deg, ${primary}, ${secondary})` }}>BB</span><b>BB STORE</b><small>ORDER ENGINE · CORE</small></div>
-      <div className="appearance-live-topbar__right"><span>ศ. 28 พ.ย. 2026 · 22:59</span><i /><span style={{ color: success }}>● LIVE · 60 วิ</span><button type="button" tabIndex={-1} data-appearance-button-style={draft.layers.button_style} className="appearance-preview-button" style={buttonStyle}>บันทึกคำสั่ง</button></div>
+function DesktopRuntimePreview({ draft, isDirty }: { draft: AppearanceDocument; isDirty: boolean }) {
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const [path, setPath] = useState(REAL_PREVIEW_ROUTES[0].path);
+  const sendDraftToFrame = useCallback(() => {
+    frameRef.current?.contentWindow?.postMessage({
+      type: "bb-global-appearance-preview",
+      appearance: isDirty ? draft : null,
+    }, window.location.origin);
+  }, [draft, isDirty]);
+  useEffect(() => { sendDraftToFrame(); }, [sendDraftToFrame, path]);
+
+  return <section className="appearance-real-preview" aria-label="หน้าจริงของระบบ desktop">
+    <div className="appearance-real-preview__toolbar">
+      <span><i /> REAL SCREEN · LIVE RUNTIME</span>
+      <label>เลือกหน้าจริง
+        <select value={path} onChange={event => setPath(event.target.value)}>
+          {REAL_PREVIEW_ROUTES.map(route => <option key={route.path} value={route.path}>{route.label}</option>)}
+        </select>
+      </label>
+      <a href={path} target="_blank" rel="noreferrer">เปิดหน้านี้เต็มจอ ↗</a>
     </div>
-    <div className="appearance-live-workspace">
-      <aside className="appearance-live-sidebar" style={sidebarStyle}>
-        <span className="appearance-live-sidebar__label">WORKSPACE</span>
-        {["ภาพรวม", "จัดการออเดอร์", "แชทลูกค้า", "ติดตามพัสดุ", "สรุปรายงาน"].map((label, index) => <div key={label} className={index === 1 ? "is-active" : ""} style={index === 1 ? { color: secondary, background: `${primary}18`, boxShadow: `inset 2px 0 ${primary}` } : undefined}><i style={{ background: index === 1 ? primary : `${secondary}80` }} />{label}{index === 1 ? <b>12</b> : null}</div>)}
-        <div className="appearance-live-sidebar__account" style={{ borderColor: `${primary}30` }}><span style={{ background: `${primary}22`, color: secondary }}>ST</span><div><b>BB STORE</b><small>MAIN CONNECTED</small></div></div>
-      </aside>
-      <main className="appearance-live-main">
-        <div className="appearance-live-heading"><div><span style={{ color: secondary }}>OPERATIONS / ORDER CONTROL</span><h3>จัดการออเดอร์</h3><p>สถานะงานล่าสุด · ภาพตัวอย่าง appearance draft แสดงกับหน้า desktop จริง</p></div><button type="button" tabIndex={-1} data-appearance-button-style={draft.layers.button_style} className="appearance-preview-button" style={buttonStyle}>＋ สร้างรายการ</button></div>
-        <div className="appearance-live-metrics">
-          {[["รอจัดการ", "128", primary], ["กำลังแพ็ก", "36", secondary], ["จัดส่งแล้ว", "842", success], ["ต้องตรวจสอบ", "07", warning]].map(([label, value, color]) => <article key={label} data-appearance-preview-frame={draft.layers.frame} style={{ ...panel, borderColor: `${color}65` }}><span style={{ color }}>{label}</span><b>{value}</b><small>อัปเดตเมื่อครู่นี้</small></article>)}
-        </div>
-        <div className="appearance-live-content-grid">
-          <section className="appearance-live-order-panel" data-appearance-preview-frame={draft.layers.frame} style={panel}>
-            <div className="appearance-live-panel-heading"><div><b>รายการออเดอร์ล่าสุด</b><small>ORDERS · MAIN</small></div><span style={chip(primary)}>ดูทั้งหมด →</span></div>
-            {["BB-26001 · คุณกานต์", "BB-26002 · คุณนลิน", "BB-26003 · คุณพิม"].map((row, index) => <div className="appearance-live-order-row" key={row} style={{ borderColor: `${primary}22` }}><span className="appearance-live-order-dot" style={{ background: [primary, secondary, success][index] }} /><div><b>{row}</b><small>ช่องทางเว็บ · วันนี้ 22:{58 - index}</small></div><span className="appearance-live-order-status" style={chip([primary, secondary, success][index])}>{["รอยืนยัน", "กำลังแพ็ก", "ชำระแล้ว"][index]}</span></div>)}
-          </section>
-          <section className="appearance-live-chat-panel" data-appearance-preview-frame={draft.layers.frame} style={panel}>
-            <div className="appearance-live-panel-heading"><div><b>แชทลูกค้า</b><small>CHAT · PAGE INBOX</small></div><span className="appearance-live-chat-live" style={{ color: success }}>● ONLINE</span></div>
-            <div className="appearance-live-chat-messages"><p style={{ background: tokens["--dark-base-2"], color: tokens["--text-primary"] }}>ขอเช็กสถานะออเดอร์ค่ะ</p><p style={{ background: `linear-gradient(135deg, ${primary}, ${secondary})`, color: tokens["--accent-contrast"] }}>ได้เลยครับ กำลังตรวจสอบให้นะครับ</p></div>
-            <div className="appearance-live-chat-compose" style={{ borderColor: `${primary}55` }}><span>พิมพ์ข้อความตอบกลับ…</span><button type="button" tabIndex={-1} data-appearance-button-style={draft.layers.button_style} className="appearance-preview-button" style={buttonStyle}>ส่ง</button></div>
-          </section>
-        </div>
-      </main>
-    </div>
+    <iframe
+      ref={frameRef}
+      key={path}
+      title={`ตัวอย่างหน้าจริง ${path}`}
+      src={`${path}?appearancePreview=1`}
+      onLoad={sendDraftToFrame}
+      className="appearance-real-preview__frame"
+    />
   </section>;
 }
 
@@ -210,8 +198,6 @@ export function AppearanceControlRoom() {
   };
   useEffect(() => { void load(); }, []);
 
-  const previewData = useMemo(() => data ? makePreviewData(data, draft) : null, [data, draft]);
-  const previewTokens = useMemo(() => previewData ? resolveAppearanceTokens(previewData) : {}, [previewData]);
   const savedAppearance = data ? normalizeAppearanceDocument(data.settings.appearance) : DEFAULT_APPEARANCE;
   const isDirty = Boolean(data && JSON.stringify(normalizeAppearanceDocument(draft)) !== JSON.stringify(savedAppearance));
 
@@ -287,8 +273,8 @@ export function AppearanceControlRoom() {
 
     <div className="appearance-control-content">
       <div className="appearance-live-headingbar"><div><Monitor className="h-4 w-4" /><span>LIVE DESKTOP PREVIEW</span><small>ORDER · CHAT · PARCEL · VAULT</small></div><span className={isDirty ? "is-previewing" : ""}>{isDirty ? "กำลังพรีวิว Draft กับ runtime จริง" : "กำลังแสดงค่าที่บันทึกไว้"}</span></div>
-      <DesktopSystemPreview tokens={previewTokens} draft={draft} />
-      <p className="appearance-live-caption"><Sparkles className="h-3.5 w-3.5" /> พรีวิวนี้สะท้อน token ชุดเดียวกับ desktop runtime — Draft จะเห็นผลทันทีทั่วหน้า desktop ในแท็บนี้ และจะไม่เปลี่ยนค่าถาวรจนกด “บันทึกค่ากลาง”</p>
+      <DesktopRuntimePreview draft={draft} isDirty={isDirty} />
+      <p className="appearance-live-caption"><Sparkles className="h-3.5 w-3.5" /> แสดงหน้า desktop จริง ไม่ใช่ mockup · Draft ส่งเข้าหน้าพรีวิวทันที แต่จะไม่เปลี่ยนค่าถาวรจนกด “บันทึกค่ากลาง”</p>
 
       <section className="appearance-layer-section appearance-layer-section--background">
         <div className="appearance-section-heading"><div><p>03 / BACKGROUND</p><h3>{GROUP_LABELS.background}</h3><span>ฉากเปลี่ยนได้โดยไม่กระทบชุดสี Accent Theme</span></div><span className="appearance-layer-count">{backgroundOptions.length} SCENES</span></div>
