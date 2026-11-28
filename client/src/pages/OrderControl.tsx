@@ -275,22 +275,23 @@ export default function OrderControl() {
   }
 
   return (
-    <div className="central-visual-order-room min-h-full space-y-3 p-2 text-white sm:p-3 lg:p-4">
-      <header className="central-visual-order-hero cyber-glow relative flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-2xl border border-fuchsia-400/20 p-4 sm:p-5">
-        <div className="hero-scanline" />
-        <div className="relative z-10 max-w-3xl">
-          <p className="orbit-kicker flex items-center gap-2 text-cyan-200/80"><Database className="h-3.5 w-3.5 text-cyan-300" /> ศูนย์ควบคุมออเดอร์จาก n8n ·</p>
-          <h1 className="cyber-title mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">ORDER CONTROL <span className="text-cyan-300">✦</span> BB STORE</h1>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-300/75">เห็นต้นทาง สถานะ และเวลาจริงในจอเดียว</p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="live-chip"><span className="live-dot" /> LIVE ORDER STREAM</span>
-            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300/70">HERMES ARCHIVE · SECURE LINK</span>
+    <div className="central-visual-order-room order-control-page min-h-full space-y-4 p-3 text-white sm:p-4 lg:p-5">
+      <header className="central-visual-order-hero order-page-hero">
+        <div className="order-hero-copy">
+          <p className="order-page-kicker">LIVE OPERATIONS · BANGKOK</p>
+          <h1>ศูนย์ควบคุมออเดอร์ <span>BB STORE</span></h1>
+          <p className="order-page-description">ตรวจรายการ สถานะจัดส่ง และข้อมูลต้นทางจาก HERMES ในหน้าจอเดียว</p>
+          <div className="order-hero-meta">
+            <span className="order-live-mark"><i aria-hidden="true" />ข้อมูลจาก n8n</span>
             <Link href="/system-manual" className="order-manual-bridge" aria-label="เปิดคู่มือระบบและแผนผังข้อมูล">
               <Database className="h-3.5 w-3.5" /> คู่มือระบบ <ExternalLink className="h-3 w-3 opacity-70" />
             </Link>
           </div>
         </div>
-        <div className="central-clock hero-clock relative z-10"><span className="central-clock-label">ORDER_TIME_DISPLAY · BANGKOK</span><strong>{clock.toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit", second: "2-digit" })}</strong><span className="central-clock-date">{clock.toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span><small>ศูนย์เวลาออเดอร์จาก n8n · ไม่ใช้เวลาระบบ</small></div>
+        <div className="order-hero-tools">
+          <div className="central-clock order-page-clock"><span className="central-clock-label">เวลาออเดอร์ · กรุงเทพฯ</span><strong>{clock.toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit", second: "2-digit" })}</strong><span className="central-clock-date">{clock.toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span></div>
+          <Button type="button" variant="outline" className="order-search-trigger" onClick={() => setSearchPanelOpen(true)}><Search className="h-4 w-4" /> ค้นหาออเดอร์</Button>
+        </div>
       </header>
 
       {/* SEARCH / FILTERS · แผงลิ้นชักสไลด์เข้าจากด้านขวา */}
@@ -418,94 +419,70 @@ export default function OrderControl() {
         </SheetContent>
       </Sheet>
 
-      <div className="signal-ticker rounded-xl"><span>✦ HERMES ARCHIVE // ORDER SIGNAL // COD VERIFIED // PRODUCT MAP ONLINE // TELEGRAM ROUTE READY // </span></div>
-
-      {/* ⫘ SUMMARY CARDS · การ์ดสรุปยอดด้านบน: แก้สี/ขนาดที่ component Metric ด้านล่าง */}
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
-        <Metric icon={ShoppingCart} label="ออเดอร์ทั้งหมด" value={orders.length} suffix="รายการ" tone="fuchsia" />
-        <Metric icon={CalendarDays} label="ออเดอร์วันนี้" value={todayOrders.length} suffix="รายการ · รอบ 14:00" tone="violet" />
-        <Metric icon={WalletCards} label="ยอด COD ทั้งหมด" value={money(totalCod)} tone="cyan" />
-        <Metric icon={WalletCards} label="ยอด COD วันนี้" value={money(todayCod)} suffix="รอบ 14:00" tone="amber" />
-        <Metric icon={CheckCircle2} label="ส่งแล้ว" value={sentOrders.length} suffix="รายการ" tone="green" />
-        <Metric icon={Send} label="ส่งได้" value={sendableOrders.length} suffix="รายการ" tone="sky" />
-        <Metric icon={XCircle} label="ส่งไม่ได้ / ต้องตรวจ" value={blockedOrders.length} suffix="รายการ" tone="rose" />
+      <section aria-label="สรุปออเดอร์" className="order-metric-strip grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
+        <Metric icon={ShoppingCart} label="ออเดอร์ทั้งหมด" value={orders.length} suffix="รายการ" />
+        <Metric icon={CalendarDays} label="ออเดอร์วันนี้" value={todayOrders.length} suffix="รายการ · รอบ 14:00" />
+        <Metric icon={WalletCards} label="ยอด COD ทั้งหมด" value={money(totalCod)} />
+        <Metric icon={WalletCards} label="ยอด COD วันนี้" value={money(todayCod)} suffix="รอบ 14:00" />
+        <Metric icon={CheckCircle2} label="ส่งแล้ว" value={sentOrders.length} suffix="รายการ" />
+        <Metric icon={Send} label="ส่งได้" value={sendableOrders.length} suffix="รายการ" />
+        <Metric icon={XCircle} label="ส่งไม่ได้ / ต้องตรวจ" value={blockedOrders.length} suffix="รายการ" />
       </section>
 
-      <section className={`order-safety-radar flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${blockedWarningCount ? "border-rose-300/35 bg-rose-950/25 shadow-[0_0_22px_rgba(251,113,133,.12)]" : warnedOrderCount ? "border-amber-300/30 bg-amber-950/20" : "border-emerald-300/25 bg-emerald-950/15"}`} aria-live="polite">
-        <div className="order-safety-radar-grid" aria-hidden="true" />
-        <div className="order-safety-radar-marquee" aria-hidden="true"><span>DΛRKSIDE SYSTEM · ORDER SIGNAL · LIVE TRACE · </span><span>DΛRKSIDE SYSTEM · ORDER SIGNAL · LIVE TRACE · </span></div>
-        <div><p className={`text-[10px] font-bold uppercase tracking-[.22em] ${blockedWarningCount ? "text-rose-200" : warnedOrderCount ? "text-amber-200" : "text-emerald-200"}`}>ORDER SAFETY RADAR</p><p className="mt-1 text-sm text-slate-100">{warnedOrderCount ? `พบออเดอร์มีจุดเตือน ${warnedOrderCount} รายการ จาก ${orders.length} รายการ` : `ไม่พบจุดเตือนจากข้อมูลที่อ่านได้ · ${orders.length} รายการ`}</p></div>
-        <div className="flex flex-wrap gap-2 text-[10px] font-semibold">{blockedWarningCount > 0 && <span className="rounded-full border border-rose-300/35 bg-rose-400/10 px-3 py-1 text-rose-100">งดส่ง {blockedWarningCount} จุด</span>}{reviewWarningCount > 0 && <span className="rounded-full border border-amber-300/30 bg-amber-400/10 px-3 py-1 text-amber-100">ตรวจเพิ่ม {reviewWarningCount} จุด</span>}<span className="rounded-full border border-white/10 px-3 py-1 text-slate-300">คำนวณจากข้อมูลที่หน้าอ่านได้ · ไม่เขียนกลับฐาน</span></div>
+      <section className="order-safety-summary" data-level={blockedWarningCount ? "critical" : warnedOrderCount ? "warning" : "clear"} aria-live="polite">
+        <div className="order-safety-copy"><p className="order-safety-label">ตรวจสอบออเดอร์</p><p>{warnedOrderCount ? `พบจุดที่ต้องตรวจ ${warnedOrderCount} รายการ จาก ${orders.length} รายการ` : `ไม่พบจุดเตือนใน ${orders.length} รายการที่อ่านได้`}</p></div>
+        <div className="order-safety-flags">{blockedWarningCount > 0 ? <span>งดส่ง {blockedWarningCount} จุด</span> : null}{reviewWarningCount > 0 ? <span>ตรวจเพิ่ม {reviewWarningCount} จุด</span> : null}<small>อ่านอย่างเดียว · ไม่เขียนกลับฐาน</small></div>
       </section>
 
-      {query.error ? <Card className="border-pink-400/30 bg-pink-950/20 shadow-[0_0_24px_rgba(255,70,190,0.1)]"><CardContent className="p-5 text-sm text-pink-200">อ่านข้อมูลไม่สำเร็จ: {query.error instanceof Error ? query.error.message : String(query.error)}</CardContent></Card> : null}
+      {query.error ? <Card className="order-error-panel"><CardContent className="p-5 text-sm">อ่านข้อมูลไม่สำเร็จ: {query.error instanceof Error ? query.error.message : String(query.error)}</CardContent></Card> : null}
 
       {/* ⫘ WORKBENCH · ซ้ายรายการออเดอร์ / ขวารายละเอียดออเดอร์ */}
-      <div className="grid gap-4 xl:grid-cols-[minmax(390px,0.96fr)_minmax(0,1.04fr)]">
-        <Card className="central-visual-order-list-panel overflow-hidden border-violet-300/15 bg-[#08070e]/95 shadow-[0_0_24px_rgba(111,83,180,0.07)]">
-          <CardHeader className="border-b border-violet-300/15 bg-violet-500/[0.04]"><CardTitle className="flex items-center justify-between text-base text-violet-100"><span><span className="mr-2 text-emerald-300">✦</span>รายการออเดอร์</span><span className="rounded-full border border-emerald-300/25 bg-emerald-400/10 px-2 py-0.5 text-xs font-mono font-normal text-emerald-200">{orders.length} SIGNALS</span></CardTitle></CardHeader>
-          {/* รายการการ์ดซ้าย: ลด/เพิ่มความสูงที่ max-h และระยะห่างที่ p-3 */}
-          <CardContent className="max-h-[72vh] space-y-2 overflow-auto p-3">
-            {query.isLoading ? <p className="p-8 text-center text-sm text-slate-500">กำลังอ่านข้อมูลจาก Supabase…</p> : null}
-            {!query.isLoading && !query.error && orders.length === 0 ? <p className="p-8 text-center text-sm text-slate-500">ไม่พบข้อมูล</p> : null}
-            {/* การ์ด 1 ใบ · คอลัมน์ที่ใช้: order_number, customer_name, phone, page_name, order_time_display, final_display_for_packer, delivery_status, sent_at */}
-            {orders.map((row, index) => { const rowWarnings = orderWarningsByKey.get(row.upsert_key) ?? []; return <button key={row.upsert_key} type="button" onClick={() => setSelectedKey(row.upsert_key)} className={`central-visual-order-list-card ${index === 0 ? "central-visual-order-list-card-latest" : ""} w-full rounded-2xl border p-3 text-left transition ${selectedOrder?.upsert_key === row.upsert_key ? "central-visual-order-list-card-selected border-cyan-300/40" : "border-white/5 bg-black/15 hover:border-cyan-300/30 hover:bg-cyan-400/[0.04]"}`}>
-              <div className="flex items-center justify-between gap-2"><span className="font-mono text-sm font-semibold text-cyan-200">{directText(row.order_number)}</span>{isSent(row) ? <span className="rounded-full border border-orange-300/30 bg-orange-400/10 px-2 py-0.5 text-[10px] font-semibold text-orange-200">🔥SENT</span> : <span className="rounded-full border border-cyan-300/20 px-2 py-0.5 text-[10px] text-cyan-200">รอส่ง</span>}</div>
-              <div className="mt-2 text-xs"><span className="font-semibold text-white">{directText(row.customer_name)}</span><span role="button" tabIndex={0} title="กดเพื่อคัดลอกเบอร์โทร" aria-label={`คัดลอกเบอร์โทร ${directText(row.phone)}`} onClick={(event) => { event.stopPropagation(); const phone = String(row.phone ?? "").trim(); if (!phone) return; void navigator.clipboard.writeText(phone).then(() => { setCopiedPhone(row.upsert_key); window.setTimeout(() => setCopiedPhone((current) => current === row.upsert_key ? "" : current), 1400); }); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.stopPropagation(); const phone = String(row.phone ?? "").trim(); if (phone) void navigator.clipboard.writeText(phone).then(() => { setCopiedPhone(row.upsert_key); window.setTimeout(() => setCopiedPhone((current) => current === row.upsert_key ? "" : current), 1400); }); } }} className="ml-3 inline-flex cursor-copy items-center gap-1 rounded-md border border-emerald-300/25 bg-emerald-400/[0.06] px-1.5 py-0.5 font-mono text-emerald-200/90 transition hover:border-cyan-200/60 hover:bg-cyan-400/15 hover:text-cyan-100 focus:outline-none focus:ring-1 focus:ring-cyan-200/70">{copiedPhone === row.upsert_key ? "คัดลอกแล้ว" : directText(row.phone)}</span></div>
-              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-violet-200/70"><span>🍊 {directText(row.page_name)} · {directText(row.order_number)}</span><span>{row.order_time_display}</span></div>
-              <div className="mt-1 text-sm font-semibold text-amber-100">{money(row.cod_amount)}</div>
-              <div className="mt-1 line-clamp-2 text-[11px] leading-4 text-slate-200/85">{directText(row.final_address_for_bill || row.address_display_packer || row.full_address || row.addressclean)}</div>
-              <div className="order-card-copy-preview mt-1 line-clamp-1 whitespace-pre-line text-[11px] leading-4 text-emerald-100/80">📦 {directText(row.final_display_for_packer || row.telegram_product_display || row.final_product || row.sku)}</div>
-              {rowWarnings.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{rowWarnings.slice(0, 2).map((warning) => <span key={warning.code} title={warning.message} className={`max-w-full truncate rounded-full border px-2 py-0.5 text-[9px] ${warning.severity === "BLOCK" ? "border-rose-300/35 bg-rose-500/10 text-rose-100" : "border-amber-300/25 bg-amber-500/[.08] text-amber-100"}`}>{warning.severity === "BLOCK" ? "งดส่ง · " : "ตรวจ · "}{warning.message}</span>)}{rowWarnings.length > 2 && <span className="rounded-full border border-white/10 px-2 py-0.5 text-[9px] text-slate-300">+{rowWarnings.length - 2}</span>}</div>}
+      <div className="order-workbench grid gap-4 xl:grid-cols-[minmax(320px,0.84fr)_minmax(0,1.16fr)]">
+        <Card className="central-visual-order-list-panel order-workbench-panel order-list-panel overflow-hidden">
+          <CardHeader className="order-panel-heading"><CardTitle className="order-panel-title"><span>รายการออเดอร์</span><span className="order-panel-count">{orders.length}</span></CardTitle></CardHeader>
+          <CardContent className="order-list-content max-h-[72vh] space-y-2 overflow-auto p-3">
+            {query.isLoading ? <p className="order-empty-state">กำลังอ่านข้อมูลจาก Supabase…</p> : null}
+            {!query.isLoading && !query.error && orders.length === 0 ? <p className="order-empty-state">ไม่พบข้อมูล</p> : null}
+            {orders.map((row, index) => { const rowWarnings = orderWarningsByKey.get(row.upsert_key) ?? []; const selected = selectedOrder?.upsert_key === row.upsert_key; return <button key={row.upsert_key} type="button" aria-pressed={selected} onClick={() => setSelectedKey(row.upsert_key)} className={`central-visual-order-list-card order-list-row w-full rounded-xl border p-3 text-left transition ${selected ? "central-visual-order-list-card-selected is-selected" : ""}`}>
+              <div className="order-list-row-top"><span className="order-list-number">{directText(row.order_number)}</span><span className={`order-status-chip ${isSent(row) ? "is-sent" : "is-pending"}`}>{isSent(row) ? "ส่งแล้ว" : "รอส่ง"}</span></div>
+              <div className="order-list-person"><strong>{directText(row.customer_name)}</strong><span role="button" tabIndex={0} title="กดเพื่อคัดลอกเบอร์โทร" aria-label={`คัดลอกเบอร์โทร ${directText(row.phone)}`} onClick={(event) => { event.stopPropagation(); const phone = String(row.phone ?? "").trim(); if (!phone) return; void navigator.clipboard.writeText(phone).then(() => { setCopiedPhone(row.upsert_key); window.setTimeout(() => setCopiedPhone((current) => current === row.upsert_key ? "" : current), 1400); }); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.stopPropagation(); const phone = String(row.phone ?? "").trim(); if (phone) void navigator.clipboard.writeText(phone).then(() => { setCopiedPhone(row.upsert_key); window.setTimeout(() => setCopiedPhone((current) => current === row.upsert_key ? "" : current), 1400); }); } }} className="order-list-phone">{copiedPhone === row.upsert_key ? "คัดลอกแล้ว" : directText(row.phone)}</span></div>
+              <div className="order-list-meta"><span>{directText(row.page_name)}</span><span>{row.order_time_display}</span></div>
+              <p className="order-list-amount">{money(row.cod_amount)}</p>
+              <p className="order-list-address">{directText(row.final_address_for_bill || row.address_display_packer || row.full_address || row.addressclean)}</p>
+              <p className="order-list-product">{directText(row.final_display_for_packer || row.telegram_product_display || row.final_product || row.sku)}</p>
+              {rowWarnings.length > 0 ? <div className="order-list-warnings">{rowWarnings.slice(0, 2).map((warning) => <span key={warning.code} title={warning.message} className={`order-warning-chip ${warning.severity === "BLOCK" ? "is-block" : "is-review"}`}>{warning.severity === "BLOCK" ? "งดส่ง · " : "ตรวจ · "}{warning.message}</span>)}{rowWarnings.length > 2 ? <span className="order-warning-chip is-muted">+{rowWarnings.length - 2}</span> : null}</div> : null}
             </button>; })}
           </CardContent>
         </Card>
 
-        <Card className="central-visual-order-detail-card border-cyan-300/15 bg-[#08070e]/95 shadow-[0_0_24px_rgba(88,225,255,0.045)]">
-          {/* DETAIL CARD · แก้หัวการ์ดตรง CardHeader / ขนาดเนื้อหาตรง CardContent */}
-          <CardHeader className="order-detail-head border-b border-cyan-300/15"><CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base text-cyan-100"><span><span className="mr-2 text-cyan-300">◈</span>ออเดอร์ที่เลือก <span className="ml-2 text-[10px] font-mono font-normal uppercase tracking-[0.18em] text-cyan-200/60">ORDER DECK · LIVE</span></span><span className="rounded-full border border-emerald-300/25 bg-emerald-400/[0.06] px-2 py-1 text-[9px] font-mono tracking-wider text-emerald-200">AUTO VIEW · READ ONLY</span></CardTitle></CardHeader>
-          <CardContent className="space-y-5 p-5">
-            {!selectedOrder ? <p className="py-12 text-center text-sm text-slate-500">เลือกออเดอร์เพื่อดูข้อมูล</p> : <>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div><p className="font-mono text-base font-semibold text-emerald-200">{directText(selectedOrder.order_number)}</p><p className="mt-1 text-xs text-slate-400">{directText(selectedOrder.customer_name)} · {directText(selectedOrder.phone)} · 📢 {directText(selectedOrder.page_name)}</p></div>
-                <div className="flex items-center gap-2">{isSent(selectedOrder) && <span className="rounded-full border border-orange-300/30 bg-orange-400/10 px-3 py-1 text-xs font-semibold text-orange-200">🔥SENT</span>}<span className="inline-flex items-center gap-2 rounded-lg border border-cyan-400/30 bg-cyan-400/5 px-2 py-1 text-[11px] text-cyan-100"><Clock3 className="h-3.5 w-3.5" />{selectedOrder.order_time_display}</span></div>
+        <Card className="central-visual-order-detail-card order-workbench-panel order-detail-card">
+          <CardHeader className="order-panel-heading order-detail-heading"><CardTitle className="order-panel-title"><span>รายละเอียดออเดอร์</span><span className="order-readonly-chip">อ่านอย่างเดียว</span></CardTitle></CardHeader>
+          <CardContent className="order-detail-content">
+            {!selectedOrder ? <p className="order-empty-state">เลือกออเดอร์เพื่อดูข้อมูล</p> : <>
+              <div className="order-primary-summary">
+                <div className="order-primary-info"><p className="order-primary-id">{directText(selectedOrder.order_number)}</p><p className="order-primary-person">{directText(selectedOrder.customer_name)} · {directText(selectedOrder.phone)}</p><p className="order-primary-page">{directText(selectedOrder.page_name)}</p></div>
+                <div className="order-primary-meta"><span className={`order-status-chip ${isSent(selectedOrder) ? "is-sent" : "is-pending"}`}>{isSent(selectedOrder) ? "ส่งแล้ว" : "รอส่ง"}</span><span className="order-time-chip"><Clock3 className="h-3.5 w-3.5" />{selectedOrder.order_time_display}</span></div>
               </div>
-              <section className={`rounded-2xl border p-3 sm:p-4 ${selectedOrderWarnings.some((warning) => warning.severity === "BLOCK") ? "border-rose-300/45 bg-rose-950/20" : selectedOrderWarnings.length ? "border-amber-300/35 bg-amber-950/15" : "border-emerald-300/25 bg-emerald-950/10"}`} aria-live="polite">
-                <div className="flex flex-wrap items-center justify-between gap-2"><h3 className={`text-xs font-bold uppercase tracking-[.18em] ${selectedOrderWarnings.some((warning) => warning.severity === "BLOCK") ? "text-rose-100" : selectedOrderWarnings.length ? "text-amber-100" : "text-emerald-100"}`}>{selectedOrderWarnings.length ? "คำเตือนก่อนจัด/ส่ง" : "ตรวจเบื้องต้น · ไม่พบคำเตือน"}</h3><span className="text-[9px] text-slate-400">{selectedOrderWarnings.filter((warning) => warning.severity === "BLOCK").length} งดส่ง · {selectedOrderWarnings.filter((warning) => warning.severity === "REVIEW").length} ตรวจเพิ่ม</span></div>
-                {selectedOrderWarnings.length > 0 ? <ul className="mt-2 space-y-1.5">{selectedOrderWarnings.map((warning) => <li key={warning.code} className={`flex items-start gap-2 text-xs leading-5 ${warning.severity === "BLOCK" ? "text-rose-100" : "text-amber-100"}`}><span className="shrink-0 rounded border px-1.5 py-0.5 text-[9px] font-bold">{warning.severity === "BLOCK" ? "งดส่ง" : "ตรวจ"}</span><span>{warning.message}</span></li>)}</ul> : <p className="mt-2 text-xs text-emerald-100/75">คำเตือนมาจาก n8n; หน้านี้แสดงผลอย่างเดียว ไม่แก้สถานะ</p>}
+              <section className="order-warning-box" data-level={selectedOrderWarnings.some((warning) => warning.severity === "BLOCK") ? "critical" : selectedOrderWarnings.length ? "warning" : "clear"} aria-live="polite">
+                <div className="order-warning-heading"><h3>{selectedOrderWarnings.length ? "คำเตือนก่อนจัด/ส่ง" : "ตรวจเบื้องต้น · ไม่พบคำเตือน"}</h3><span>{selectedOrderWarnings.filter((warning) => warning.severity === "BLOCK").length} งดส่ง · {selectedOrderWarnings.filter((warning) => warning.severity === "REVIEW").length} ตรวจเพิ่ม</span></div>
+                {selectedOrderWarnings.length > 0 ? <ul>{selectedOrderWarnings.map((warning) => <li key={warning.code} data-severity={warning.severity}><b>{warning.severity === "BLOCK" ? "งดส่ง" : "ตรวจ"}</b><span>{warning.message}</span></li>)}</ul> : <p>คำเตือนมาจาก n8n · หน้านี้แสดงผลอย่างเดียว ไม่แก้สถานะ</p>}
               </section>
-              {/* SUMMARY + SOURCE · สรุปตรวจเร็วแยกจากก้อนออเดอร์แท้ */}
-              <div className="grid min-w-0 gap-3 2xl:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
-                <section className="order-summary-well min-w-0 rounded-2xl border border-cyan-300/20 bg-cyan-400/[0.025] p-3 sm:p-4">
-                  <div className="mb-3 flex items-center justify-between gap-2"><h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-200">01 / VERIFIED SUMMARY</h3><span className="text-[9px] font-mono text-slate-500">ข้อมูลสำหรับตรวจเร็ว</span></div>
-                  <div className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-1">
-                    <Info label="ยอด COD" value={money(selectedOrder.cod_amount)} />
-                    <Info label="สินค้าสำหรับจัด" value={selectedOrder.final_display_for_packer} />
-                    <Info label="ที่อยู่จากข้อมูลกลาง" value={selectedOrder.final_address_for_bill} />
-                  </div>
-                </section>
-                <section className="order-original-well min-w-0 rounded-2xl border border-pink-300/35 bg-pink-500/[0.04] p-3 sm:p-4 shadow-[inset_0_0_28px_rgba(255,54,206,0.10)]">
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-pink-50">02 / ก้อนออเดอร์แท้</h3><span className="rounded-full border border-pink-300/30 bg-pink-400/[0.08] px-2 py-0.5 text-[9px] font-mono text-pink-100">SOURCE · selectedOrder.original</span></div>
-                  <pre className="data-pair-panel max-h-[26rem] min-h-40 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-pink-300/30 bg-[#080611]/75 p-3 text-xs leading-5 text-pink-50 sm:p-4">{directText(selectedOrder.original) || "ไม่พบก้อนออเดอร์ต้นทางในรายการนี้"}</pre>
-                  <p className="mt-2 text-[9px] leading-4 text-slate-500">ข้อมูลดิบจากแถวออเดอร์ · แยกจากสรุปเพื่อเทียบต้นทาง · อ่านอย่างเดียว</p>
-                </section>
+              <section className="order-detail-summary" aria-label="ข้อมูลสำหรับตรวจออเดอร์">
+                <Info label="ยอด COD" value={money(selectedOrder.cod_amount)} />
+                <Info label="สินค้าสำหรับจัด" value={selectedOrder.final_display_for_packer || selectedOrder.telegram_product_display || selectedOrder.final_product || selectedOrder.sku} />
+                <Info label="ที่อยู่จัดส่ง" value={selectedOrder.final_address_for_bill || selectedOrder.address_display_packer || selectedOrder.full_address || selectedOrder.addressclean} />
+              </section>
+              <div className="order-secondary-details">
+                <details className="order-data-disclosure"><summary><span>ข้อมูลออเดอร์ต้นทาง</span><small>เปิดดูข้อมูลดิบ · อ่านอย่างเดียว</small></summary><pre className="data-pair-panel">{directText(selectedOrder.original) || "ไม่พบก้อนออเดอร์ต้นทางในรายการนี้"}</pre></details>
+                <details className="order-data-disclosure"><summary><span>ประวัติแชท</span><small>CHAT TIMELINE</small></summary><pre className="data-pair-panel">{directText(selectedOrder.chat_timeline) || "ไม่มีประวัติแชทในรายการนี้"}</pre></details>
+                <details className="order-data-disclosure"><summary><span>การแจ้งเตือนการเปลี่ยนแปลง</span><small>CHANGE ALERT</small></summary><pre className="data-pair-panel">{directText(selectedOrder.telegram_change_alert_web || selectedOrder.telegram_change_alert || "ไม่มี CHANGE ALERT")}</pre></details>
               </div>
-              <div className="grid min-w-0 gap-3 2xl:grid-cols-2">
-                <details className="order-source-details min-w-0 rounded-xl border border-emerald-300/20 bg-emerald-400/[0.025] p-3">
-                  <summary className="cursor-pointer text-xs font-semibold text-emerald-200">03 / CHAT TIMELINE · ประวัติแชท</summary>
-                  <pre className="data-pair-panel mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-emerald-300/20 bg-black/25 p-3 text-xs leading-5 text-emerald-50/80">{directText(selectedOrder.chat_timeline) || "ไม่มีประวัติแชทในรายการนี้"}</pre>
-                </details>
-                <details className="order-source-details min-w-0 rounded-xl border border-pink-300/20 bg-pink-400/[0.025] p-3">
-                  <summary className="cursor-pointer text-xs font-semibold text-pink-200">04 / CHANGE ALERT · อ่านอย่างเดียว</summary>
-                  <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-pink-300/20 bg-black/25 p-3 text-xs leading-5 text-pink-50/80">{directText(selectedOrder.telegram_change_alert_web || selectedOrder.telegram_change_alert || "ไม่มี CHANGE ALERT")}</pre>
-                </details>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" onClick={() => void copySelectedOrder()} className="border-emerald-300/30 bg-emerald-400/5 text-emerald-100 hover:bg-emerald-400/15">{copied ? <Check className="mr-2 h-4 w-4" /> : <Download className="mr-2 h-4 w-4" />} {copied ? "คัดลอกแล้ว" : "คัดลอกข้อมูลออเดอร์"}</Button>
-                <Link href={`/order-history?search=${encodeURIComponent(selectedOrder.upsert_key)}`}><Button variant="outline" className="border-cyan-300/25 bg-cyan-400/5 text-cyan-100"><ExternalLink className="mr-2 h-4 w-4" />ประวัติ</Button></Link>
-                <Link href={`/telegram-delivery?search=${encodeURIComponent(selectedOrder.upsert_key)}&room=${isSent(selectedOrder) ? "sent" : "queue"}`}><Button variant="outline" className="border-fuchsia-300/25 bg-fuchsia-400/5 text-fuchsia-100"><Send className="mr-2 h-4 w-4" />เปิดสถานะ Telegram</Button></Link>
-                <Link href={`/chats?search=${encodeURIComponent(selectedOrder.customer_name ?? selectedOrder.order_number ?? "")}`}><Button variant="outline" className="border-emerald-300/25 bg-emerald-400/5 text-emerald-100"><MessageCircle className="mr-2 h-4 w-4" />ไปห้องแชท</Button></Link>
-                <Button type="button" variant="outline" onClick={() => setEditOpen(true)} className="border-pink-300/25 bg-pink-400/5 text-pink-100"><Pencil className="mr-2 h-4 w-4" />EDIT TARGET · แก้ไขออเดอร์</Button>
+              <div className="order-action-row">
+                <Button type="button" variant="outline" onClick={() => void copySelectedOrder()} className="order-action-button">{copied ? <Check className="h-4 w-4" /> : <Download className="h-4 w-4" />}{copied ? "คัดลอกแล้ว" : "คัดลอกข้อมูลออเดอร์"}</Button>
+                <Link href={`/order-history?search=${encodeURIComponent(selectedOrder.upsert_key)}`}><Button variant="outline" className="order-action-button"><ExternalLink className="h-4 w-4" />ประวัติ</Button></Link>
+                <Link href={`/telegram-delivery?search=${encodeURIComponent(selectedOrder.upsert_key)}&room=${isSent(selectedOrder) ? "sent" : "queue"}`}><Button variant="outline" className="order-action-button"><Send className="h-4 w-4" />เปิดสถานะ Telegram</Button></Link>
+                <Link href={`/chats?search=${encodeURIComponent(selectedOrder.customer_name ?? selectedOrder.order_number ?? "")}`}><Button variant="outline" className="order-action-button"><MessageCircle className="h-4 w-4" />ไปห้องแชท</Button></Link>
+                <Button type="button" variant="outline" onClick={() => setEditOpen(true)} className="order-action-button order-edit-action"><Pencil className="h-4 w-4" />แก้ไขออเดอร์</Button>
               </div>
             </>}
           </CardContent>
@@ -518,13 +495,12 @@ export default function OrderControl() {
 
 // ⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘
 // SMALL COMPONENTS · การ์ดช่องข้อมูลและการ์ดตัวเลข
-// Info: กล่องข้อมูล 1 ช่อง · แก้หน้าตาที่ className บรรทัดนี้
-// Metric: การ์ดสรุปด้านบน · เปลี่ยน tone ได้เป็น pink/violet/cyan/green
+// Info/Metric use OrderControl-only classes; visual values come from shared appearance tokens.
 // ⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘
 function Info({ label, value }: { label: string; value: unknown }) {
-  return <div className="rounded-xl border border-white/5 bg-black/15 p-3"><p className="text-[10px] uppercase tracking-wider text-slate-500">{label}</p><p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-200">{directText(value)}</p></div>;
+  return <div className="order-info-item"><p className="order-info-label">{label}</p><p className="order-info-value">{directText(value)}</p></div>;
 }
 
-function Metric({ icon: Icon, label, value, suffix, tone }: { icon: typeof ShoppingCart; label: string; value: string | number; suffix?: string; tone: "pink" | "violet" | "cyan" | "green" | "fuchsia" | "amber" | "sky" | "rose" }) {
-  return <div className={`central-visual-order-metric signal-${tone}`}><div className="flex h-full items-start justify-between gap-3"><div className="min-w-0"><p className="min-h-7 text-[10px] font-semibold leading-4 tracking-[0.08em] text-slate-300/70">{label}</p><p className="mt-2 break-words text-xl font-semibold leading-tight tracking-tight text-white">{value} {suffix ? <span className="text-[10px] font-normal text-slate-300/60">{suffix}</span> : null}</p></div><span className="metric-icon shrink-0"><Icon /></span></div></div>;
+function Metric({ icon: Icon, label, value, suffix }: { icon: typeof ShoppingCart; label: string; value: string | number; suffix?: string }) {
+  return <div className="central-visual-order-metric order-metric"><span className="order-metric-icon"><Icon /></span><div className="order-metric-copy"><p>{label}</p><strong>{value}</strong>{suffix ? <small>{suffix}</small> : null}</div></div>;
 }
