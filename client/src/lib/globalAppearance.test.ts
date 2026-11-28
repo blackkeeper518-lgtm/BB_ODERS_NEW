@@ -134,20 +134,47 @@ describe("desktop and Mobile Inbox appearance boundary", () => {
     const runtime = readFileSync(new URL("../contexts/GlobalThemeRuntime.tsx", import.meta.url), "utf8");
     const bridge = readFileSync(new URL("./global-appearance.ts", import.meta.url), "utf8");
     const editor = readFileSync(new URL("../components/AppearanceControlRoom.tsx", import.meta.url), "utf8");
+    const roomStyles = readFileSync(new URL("../index.css", import.meta.url), "utf8");
 
     expect(bridge).toContain("GLOBAL_APPEARANCE_PREVIEW_EVENT");
+    expect(bridge).toContain("publishGlobalAppearanceChange");
     expect(runtime).toContain("readGlobalAppearancePreview()");
     expect(runtime).toContain("draftAppearance");
     expect(runtime).toContain("const effectiveData = draftAppearance");
     expect(runtime).toContain('event.source !== window.parent');
     expect(runtime).toContain('event.data?.type !== "bb-global-appearance-preview"');
     expect(editor).toContain("setGlobalAppearancePreview(isDirty ? draft : null)");
-    expect(editor).toContain('type: "bb-global-appearance-preview"');
-    expect(editor).toContain('src={`${path}?appearancePreview=1`}');
-    expect(editor).toContain('label: "แชทลูกค้า · หน้าจริง"');
+    expect(editor).toContain("publishGlobalAppearanceChange(savedData)");
+    expect(editor).toContain("if (request !== loadSequence.current) return;\n      publishGlobalAppearanceChange(next);");
+    expect(editor).not.toContain("<iframe");
+    expect(editor).not.toContain("appearance-real-preview");
+    expect(editor).not.toContain("/orders");
     expect(editor).not.toContain("BB-26001");
+    expect(editor).toContain("function appearanceCss");
+    expect(editor).toContain("function appearanceJson");
+    expect(editor).toContain("bb-store-appearance.css");
+    expect(editor).toContain("bb-store-appearance.json");
+    expect(editor).toContain("ไม่มีข้อมูลออเดอร์หรือข้อมูลลูกค้า");
+    expect(roomStyles).toContain(".appearance-control-room [data-appearance-card]");
+    expect(roomStyles).not.toContain("appearance-real-preview");
     expect(editor).toContain("useEffect(() => () => setGlobalAppearancePreview(null), [])");
     expect(editor).toContain("onClick={cancelDraft}");
+  });
+
+  it("ignores unrelated storage events and keeps the last known appearance when refresh fails", () => {
+    const runtime = readFileSync(new URL("../contexts/GlobalThemeRuntime.tsx", import.meta.url), "utf8");
+    const bridge = readFileSync(new URL("./global-appearance.ts", import.meta.url), "utf8");
+    const readFunction = bridge.slice(bridge.indexOf("export async function readGlobalAppearanceFromServer"), bridge.indexOf("export async function saveGlobalAppearanceToServer"));
+
+    expect(runtime).toContain("event.key !== GLOBAL_APPEARANCE_CACHE_KEY");
+    expect(runtime).toContain("MOBILE_APPEARANCE_STORAGE_KEYS.has(event.key)");
+    expect(runtime).toContain("request !== refreshSequence.current");
+    expect(runtime).toContain("if (request !== refreshSequence.current) return;\n        cacheGlobalAppearance(data);\n        acceptCentralAppearance(data, true);");
+    expect(runtime).toContain("const cached = readCachedGlobalAppearance()");
+    expect(runtime).not.toContain("clearGlobalAppearanceTokens();\n        setCentralData(null)");
+    expect(bridge).toContain('"bb-global-appearance-cache-v1"');
+    expect(bridge).toContain("readCachedGlobalAppearance");
+    expect(readFunction).not.toContain("cacheGlobalAppearance");
   });
 
   it("ships all nine prototype backgrounds plus two optional legacy-friendly variants", () => {

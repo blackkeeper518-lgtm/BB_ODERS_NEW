@@ -1,8 +1,9 @@
-import { APPEARANCE_SCOPE_KEY, DEFAULT_APPEARANCE, normalizeAppearanceDocument, resolveAppearanceTokens, type AppearanceDocument, type AppearanceGroup, type GlobalAppearanceData } from "../../../shared/appearance";
+import { APPEARANCE_SCOPE_KEY, DEFAULT_APPEARANCE, normalizeAppearanceDocument, normalizeGlobalAppearanceData, resolveAppearanceTokens, type AppearanceDocument, type AppearanceGroup, type GlobalAppearanceData } from "../../../shared/appearance";
 import { projectApi } from "@/lib/server-project-client";
 
 export const GLOBAL_APPEARANCE_EVENT = "bb-global-appearance-change";
 export const GLOBAL_APPEARANCE_PREVIEW_EVENT = "bb-global-appearance-preview";
+export const GLOBAL_APPEARANCE_CACHE_KEY = "bb-global-appearance-cache-v1";
 export { APPEARANCE_SCOPE_KEY, DEFAULT_APPEARANCE, normalizeAppearanceDocument };
 export type { AppearanceDocument, AppearanceGroup, GlobalAppearanceData };
 
@@ -19,13 +20,44 @@ export function setGlobalAppearancePreview(appearance: AppearanceDocument | null
   }
 }
 
+function normalizeGlobalAppearancePayload(value: unknown): GlobalAppearanceData | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const payload = value as Partial<GlobalAppearanceData>;
+  if (!Array.isArray(payload.options) || !payload.settings || typeof payload.settings !== "object") return null;
+  return normalizeGlobalAppearanceData(payload.options, payload.settings);
+}
+
+export function readCachedGlobalAppearance(): GlobalAppearanceData | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(GLOBAL_APPEARANCE_CACHE_KEY);
+    return raw ? normalizeGlobalAppearancePayload(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function cacheGlobalAppearance(data: GlobalAppearanceData) {
+  if (typeof window === "undefined") return;
+  try { window.localStorage.setItem(GLOBAL_APPEARANCE_CACHE_KEY, JSON.stringify(data)); } catch { /* Cache is optional; the server remains authoritative. */ }
+}
+
+export function publishGlobalAppearanceChange(data?: GlobalAppearanceData) {
+  if (typeof window === "undefined") return;
+  if (data) cacheGlobalAppearance(data);
+  window.dispatchEvent(new CustomEvent(GLOBAL_APPEARANCE_EVENT, { detail: data ?? null }));
+}
+
 const GLOBAL_APPEARANCE_TOKEN_NAMES = Object.keys(resolveAppearanceTokens({
   options: [],
   settings: { scope_key: APPEARANCE_SCOPE_KEY, source_preset_key: "", schema_version: 1, appearance: DEFAULT_APPEARANCE },
 }));
 
 export async function readGlobalAppearanceFromServer(): Promise<GlobalAppearanceData> {
-  return await projectApi.appearance.read.query() as GlobalAppearanceData;
+  const response = await projectApi.appearance.read.query() as GlobalAppearanceData;
+  const data = normalizeGlobalAppearancePayload(response);
+  if (!data) throw new Error("Appearance server returned an invalid response");
+  return data;
 }
 
 export async function saveGlobalAppearanceToServer(appearance: AppearanceDocument) {

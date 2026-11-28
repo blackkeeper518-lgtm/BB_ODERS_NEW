@@ -567,7 +567,8 @@
     [data-visual-scope="desktop-app"] .central-visual-order-list-panel,
     [data-visual-scope="desktop-app"] .central-visual-order-detail-card,
     [data-visual-scope="desktop-app"] .central-visual-order-list-card,
-    [data-visual-scope="desktop-app"] .central-visual-order-metric) {
+    [data-visual-scope="desktop-app"] .central-visual-order-metric,
+    [data-visual-scope="desktop-app"] .appearance-control-room [data-appearance-card]) {
     border-width: var(--frame-width) !important;
     border-style: var(--frame-style) !important;
   }
@@ -584,6 +585,7 @@
     html[data-global-appearance-frame="ticks"] [data-visual-scope="desktop-app"] .central-visual-order-detail-card,
     html[data-global-appearance-frame="ticks"] [data-visual-scope="desktop-app"] .central-visual-order-list-card,
     html[data-global-appearance-frame="ticks"] [data-visual-scope="desktop-app"] .central-visual-order-metric,
+    html[data-global-appearance-frame="ticks"] [data-visual-scope="desktop-app"] .appearance-control-room [data-appearance-card],
     [data-appearance-preview-frame="ticks"]) {
     background-image: linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), var(--card-material-image, none) !important;
     background-size: var(--frame-tick-length) var(--frame-width), var(--frame-width) var(--frame-tick-length), var(--frame-tick-length) var(--frame-width), var(--frame-width) var(--frame-tick-length), var(--frame-tick-length) var(--frame-width), var(--frame-width) var(--frame-tick-length), var(--frame-tick-length) var(--frame-width), var(--frame-width) var(--frame-tick-length), 100% 100% !important;
@@ -603,6 +605,7 @@
     html[data-global-appearance-frame="bracket"] [data-visual-scope="desktop-app"] .central-visual-order-detail-card,
     html[data-global-appearance-frame="bracket"] [data-visual-scope="desktop-app"] .central-visual-order-list-card,
     html[data-global-appearance-frame="bracket"] [data-visual-scope="desktop-app"] .central-visual-order-metric,
+    html[data-global-appearance-frame="bracket"] [data-visual-scope="desktop-app"] .appearance-control-room [data-appearance-card],
     [data-appearance-preview-frame="bracket"]) {
     background-image: linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), var(--card-material-image, none) !important;
     background-size: min(36px, calc(var(--frame-tick-length) + 8px)) var(--frame-width), var(--frame-width) max(8px, calc(var(--frame-tick-length) - 6px)), min(36px, calc(var(--frame-tick-length) + 8px)) var(--frame-width), var(--frame-width) max(8px, calc(var(--frame-tick-length) - 6px)), min(36px, calc(var(--frame-tick-length) + 8px)) var(--frame-width), var(--frame-width) max(8px, calc(var(--frame-tick-length) - 6px)), min(36px, calc(var(--frame-tick-length) + 8px)) var(--frame-width), var(--frame-width) max(8px, calc(var(--frame-tick-length) - 6px)), 100% 100% !important;
@@ -616,6 +619,7 @@
     html[data-global-appearance-frame="double"] [data-visual-scope="desktop-app"] .central-visual-order-hero,
     html[data-global-appearance-frame="double"] [data-visual-scope="desktop-app"] .central-visual-order-list-panel,
     html[data-global-appearance-frame="double"] [data-visual-scope="desktop-app"] .central-visual-order-detail-card,
+    html[data-global-appearance-frame="double"] [data-visual-scope="desktop-app"] .appearance-control-room [data-appearance-card],
     [data-appearance-preview-frame="double"]) {
     border-style: double !important;
   }
@@ -626,6 +630,7 @@
     html[data-global-appearance-frame="rails"] [data-visual-scope="desktop-app"] .central-visual-order-hero,
     html[data-global-appearance-frame="rails"] [data-visual-scope="desktop-app"] .central-visual-order-list-panel,
     html[data-global-appearance-frame="rails"] [data-visual-scope="desktop-app"] .central-visual-order-detail-card,
+    html[data-global-appearance-frame="rails"] [data-visual-scope="desktop-app"] .appearance-control-room [data-appearance-card],
     [data-appearance-preview-frame="rails"]) {
     border-color: transparent !important;
     background-image: linear-gradient(var(--frame-color), var(--frame-color)), linear-gradient(var(--frame-color), var(--frame-color)), var(--card-material-image, none) !important;

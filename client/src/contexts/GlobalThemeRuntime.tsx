@@ -1,9 +1,9 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { CYBER_THEME_PRESETS, DEFAULT_CYBER_THEME, type CyberTheme } from "@/lib/theme-lab";
 import { injectSkin, normalizeSkinRow, tacticalAudio, type SkinConfig, type SkinRow } from "@/lib/darkside-skin-engine";
 import { APPEARANCE_ARCHITECTURE_ENABLED, APPEARANCE_EVENT, appearanceCssVars, appearanceRoomFromPath, readAppliedAppearance, syncAppliedAppearances, syncBackgroundCatalog } from "@/lib/appearance-runtime";
-import { applyGlobalAppearanceTokens, clearGlobalAppearanceTokens, GLOBAL_APPEARANCE_EVENT, GLOBAL_APPEARANCE_PREVIEW_EVENT, normalizeAppearanceDocument, readGlobalAppearanceFromServer, readGlobalAppearancePreview, type AppearanceDocument, type GlobalAppearanceData } from "@/lib/global-appearance";
+import { applyGlobalAppearanceTokens, cacheGlobalAppearance, clearGlobalAppearanceTokens, GLOBAL_APPEARANCE_CACHE_KEY, GLOBAL_APPEARANCE_EVENT, GLOBAL_APPEARANCE_PREVIEW_EVENT, normalizeAppearanceDocument, readCachedGlobalAppearance, readGlobalAppearanceFromServer, readGlobalAppearancePreview, type AppearanceDocument, type GlobalAppearanceData } from "@/lib/global-appearance";
 import { resolveAppearanceTokens, type AppearanceOption } from "../../../shared/appearance";
 
 const GLOBAL_THEME_KEY = "st-bb-global-theme-key-v1";
@@ -11,6 +11,7 @@ const GLOBAL_THEME_EVENT = "st-bb-global-theme-change";
 const GLOBAL_THEME_PAYLOAD_KEY = "st-bb-global-theme-payload-v1";
 const GLOBAL_THEME_FALLBACK_KEY = "DARKSIDE-PRIME";
 const CENTRAL_THEME_KEY = "BB-STORE-CENTRAL";
+const MOBILE_APPEARANCE_STORAGE_KEYS = new Set(["bb-appearance-applied-v1", "bb-appearance-background-catalog-v1"]);
 
 export type GlobalTheme = CyberTheme & SkinConfig & { themeKey: string; description: string; textPrimary: string; textSecondary: string; fontBody: string; fontHeading: string; graphicUrl: string };
 type GlobalThemeContextValue = { theme: GlobalTheme; themes: GlobalTheme[]; loading: boolean; connected: boolean; muted: boolean; selectTheme: (theme: GlobalTheme) => void; refreshThemes: () => Promise<void>; setMuted: (value: boolean) => void };
@@ -85,33 +86,40 @@ function themeFromGlobalAppearance(data: GlobalAppearanceData): GlobalTheme {
 export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const isMobileInbox = location === "/mobile-inbox";
-  const [themes, setThemes] = useState<GlobalTheme[]>(() => [fallbackTheme()]);
-  const [activeKey, setActiveKey] = useState(() => { try { return localStorage.getItem(GLOBAL_THEME_KEY) || GLOBAL_THEME_FALLBACK_KEY; } catch { return GLOBAL_THEME_FALLBACK_KEY; } });
-  const [centralData, setCentralData] = useState<GlobalAppearanceData | null>(null);
+  const [centralData, setCentralData] = useState<GlobalAppearanceData | null>(() => readCachedGlobalAppearance());
+  const [themes, setThemes] = useState<GlobalTheme[]>(() => { const cached = readCachedGlobalAppearance(); return cached ? [themeFromGlobalAppearance(cached)] : [fallbackTheme()]; });
+  const [activeKey, setActiveKey] = useState(() => { if (readCachedGlobalAppearance()) return CENTRAL_THEME_KEY; try { return localStorage.getItem(GLOBAL_THEME_KEY) || GLOBAL_THEME_FALLBACK_KEY; } catch { return GLOBAL_THEME_FALLBACK_KEY; } });
   const [draftAppearance, setDraftAppearance] = useState<AppearanceDocument | null>(() => readGlobalAppearancePreview());
   const [loading, setLoading] = useState(true);
   const [connected, setConnected] = useState(false);
   const [appearanceVersion, setAppearanceVersion] = useState(0);
+  const refreshSequence = useRef(0);
   const [muted, setMutedState] = useState(() => { try { return localStorage.getItem("darkside-audio-muted-v1") === "true"; } catch { return false; } });
 
+  const acceptCentralAppearance = (data: GlobalAppearanceData, serverConfirmed = false) => {
+    const globalTheme = themeFromGlobalAppearance(data);
+    setCentralData(data);
+    setThemes([globalTheme]);
+    setActiveKey(CENTRAL_THEME_KEY);
+    if (serverConfirmed) setConnected(true);
+    tacticalAudio.preload(globalTheme);
+  };
+
   const refreshThemes = async () => {
+    const request = ++refreshSequence.current;
     setLoading(true);
     if (!isMobileInbox) {
       try {
         const data = await readGlobalAppearanceFromServer();
-        const globalTheme = themeFromGlobalAppearance(data);
-        setCentralData(data);
-        setThemes([globalTheme]);
-        setActiveKey(CENTRAL_THEME_KEY);
-        setConnected(true);
-        tacticalAudio.preload(globalTheme);
+        if (request !== refreshSequence.current) return;
+        cacheGlobalAppearance(data);
+        acceptCentralAppearance(data, true);
       } catch {
-        clearGlobalAppearanceTokens();
-        setCentralData(null);
-        setThemes([fallbackTheme()]);
-        setActiveKey(GLOBAL_THEME_FALLBACK_KEY);
+        if (request !== refreshSequence.current) return;
+        const cached = readCachedGlobalAppearance();
+        if (cached) acceptCentralAppearance(cached);
         setConnected(false);
-      } finally { setLoading(false); }
+      } finally { if (request === refreshSequence.current) setLoading(false); }
       return;
     }
 
@@ -119,28 +127,66 @@ export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) 
     try {
       const { refreshServerProjectStatus } = await import("@/lib/server-project-client");
       const status = await refreshServerProjectStatus();
+      if (request !== refreshSequence.current) return;
       if (!status.vault) { setConnected(false); return; }
       const { getSupabase } = await import("@/lib/canonical");
       const api = getSupabase("vault");
+      if (request !== refreshSequence.current) return;
       if (!api) { setConnected(false); return; }
       if (APPEARANCE_ARCHITECTURE_ENABLED) {
         const synced = await syncAppliedAppearances(api);
         await syncBackgroundCatalog(api);
+        if (request !== refreshSequence.current) return;
         if (synced) setAppearanceVersion(value => value + 1);
       }
       const base = await api.from("app_themes").select("theme_key,name,description,background_color,surface_color,primary_color,accent_color,border_style,button_style,radius,glow,motion_enabled,is_enabled,sort_order,version").eq("is_enabled", true).order("sort_order", { ascending: true }).limit(100);
+      if (request !== refreshSequence.current) return;
       if (base.error) throw base.error;
       const rows = ((base.data ?? []) as SkinRow[]).filter(row => [row.background_color, row.surface_color, row.primary_color, row.accent_color].every(validHex));
       const catalogThemes = rows.map((row, index) => fromRow(row, index));
       const next = catalogThemes.some(item => item.themeKey === GLOBAL_THEME_FALLBACK_KEY) ? catalogThemes : [fallbackTheme(), ...catalogThemes];
       setThemes(next); setConnected(true); setActiveKey(current => next.some(item => item.themeKey === current) ? current : (next.some(item => item.themeKey === GLOBAL_THEME_FALLBACK_KEY) ? GLOBAL_THEME_FALLBACK_KEY : next[0].themeKey));
       next.forEach(item => tacticalAudio.preload(item));
-    } catch { setConnected(false); } finally { setLoading(false); }
+    } catch { if (request === refreshSequence.current) setConnected(false); } finally { if (request === refreshSequence.current) setLoading(false); }
   };
   useEffect(() => { void refreshThemes(); }, [isMobileInbox]);
-  useEffect(() => { const sync = () => { if (isMobileInbox) { try { setActiveKey(localStorage.getItem(GLOBAL_THEME_KEY) || GLOBAL_THEME_FALLBACK_KEY); } catch {} } else void refreshThemes(); }; window.addEventListener(GLOBAL_THEME_EVENT, sync); window.addEventListener("storage", sync); return () => { window.removeEventListener(GLOBAL_THEME_EVENT, sync); window.removeEventListener("storage", sync); }; }, [isMobileInbox]);
-  useEffect(() => { const syncAppearance = () => { if (isMobileInbox) setAppearanceVersion(value => value + 1); }; window.addEventListener(APPEARANCE_EVENT, syncAppearance); window.addEventListener("storage", syncAppearance); return () => { window.removeEventListener(APPEARANCE_EVENT, syncAppearance); window.removeEventListener("storage", syncAppearance); }; }, [isMobileInbox]);
-  useEffect(() => { const refresh = () => { if (!isMobileInbox) void refreshThemes(); }; window.addEventListener(GLOBAL_APPEARANCE_EVENT, refresh); return () => window.removeEventListener(GLOBAL_APPEARANCE_EVENT, refresh); }, [isMobileInbox]);
+  useEffect(() => {
+    const syncMobileTheme = () => { if (!isMobileInbox) return; try { setActiveKey(localStorage.getItem(GLOBAL_THEME_KEY) || GLOBAL_THEME_FALLBACK_KEY); } catch {} };
+    const syncStorage = (event: StorageEvent) => {
+      try { if (event.storageArea !== window.localStorage) return; } catch { return; }
+      if (isMobileInbox) {
+        if (event.key === GLOBAL_THEME_KEY) syncMobileTheme();
+        if (event.key && MOBILE_APPEARANCE_STORAGE_KEYS.has(event.key)) setAppearanceVersion(value => value + 1);
+        return;
+      }
+      if (event.key !== GLOBAL_APPEARANCE_CACHE_KEY || !event.newValue) return;
+      const cached = readCachedGlobalAppearance();
+      if (!cached) return;
+      refreshSequence.current += 1;
+      acceptCentralAppearance(cached);
+      setLoading(false);
+    };
+    window.addEventListener(GLOBAL_THEME_EVENT, syncMobileTheme);
+    window.addEventListener("storage", syncStorage);
+    return () => { window.removeEventListener(GLOBAL_THEME_EVENT, syncMobileTheme); window.removeEventListener("storage", syncStorage); };
+  }, [isMobileInbox]);
+  useEffect(() => {
+    const syncAppearance = () => { if (isMobileInbox) setAppearanceVersion(value => value + 1); };
+    window.addEventListener(APPEARANCE_EVENT, syncAppearance);
+    return () => window.removeEventListener(APPEARANCE_EVENT, syncAppearance);
+  }, [isMobileInbox]);
+  useEffect(() => {
+    const receiveAppearance = (event: Event) => {
+      if (isMobileInbox) return;
+      const data = (event as CustomEvent<GlobalAppearanceData | null>).detail;
+      if (!data) { void refreshThemes(); return; }
+      refreshSequence.current += 1;
+      acceptCentralAppearance(data, true);
+      setLoading(false);
+    };
+    window.addEventListener(GLOBAL_APPEARANCE_EVENT, receiveAppearance);
+    return () => window.removeEventListener(GLOBAL_APPEARANCE_EVENT, receiveAppearance);
+  }, [isMobileInbox]);
   useEffect(() => {
     const syncPreview = () => setDraftAppearance(isMobileInbox ? null : readGlobalAppearancePreview());
     window.addEventListener(GLOBAL_APPEARANCE_PREVIEW_EVENT, syncPreview);
