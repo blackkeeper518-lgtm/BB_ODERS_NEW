@@ -30,6 +30,8 @@ const CONTROL_LABELS: Array<{ key: keyof AppearanceDocument["controls"]; label: 
   { key: "borderWidthPx", label: "ความหนาเส้นขอบ", min: 0, max: 6, step: 1 },
   { key: "frameTickLengthPx", label: "ความยาวขีดมุมกรอบ", min: 4, max: 48, step: 1 },
   { key: "backgroundOpacity", label: "ความเข้มฉากหลัง", min: 0, max: 1, step: 0.05 },
+  { key: "menuOpacity", label: "ความทึบแผงเมนู", min: 0.3, max: 1, step: 0.05 },
+  { key: "menuBlurPx", label: "เบลอพื้นหลังเมนู", min: 0, max: 36, step: 1 },
   { key: "buttonRadiusPx", label: "ความโค้งปุ่ม", min: 0, max: 32, step: 1 },
   { key: "buttonGlowPx", label: "Glow ปุ่ม", min: 0, max: 60, step: 1 },
 ];
@@ -299,7 +301,12 @@ export function AppearanceControlRoom() {
       <section className="appearance-controls-panel">
         <div className="appearance-section-heading"><div><p>FINE TUNING</p><h3>ปรับรายละเอียด</h3><span>ควบคุมสัดส่วนและแสงของชุด Appearance กลาง</span></div><span className="appearance-layer-count">{Object.keys(draft.controls).length} CONTROLS</span></div>
         <div className="appearance-controls-grid">
-          {CONTROL_LABELS.map(control => <label key={control.key} className="appearance-range-control"><span><b>{control.label}</b><strong>{draft.controls[control.key]}{control.key === "backgroundOpacity" ? "" : " px"}</strong></span><input type="range" min={control.min} max={control.max} step={control.step} value={draft.controls[control.key]} onChange={event => updateControl(control.key, Number(event.target.value))} disabled={busy} /><small><i>{control.min}</i><i>{control.max}{control.key === "backgroundOpacity" ? "" : " px"}</i></small></label>)}
+          {CONTROL_LABELS.map(control => {
+            const isOpacity = control.key === "backgroundOpacity" || control.key === "menuOpacity";
+            const value = draft.controls[control.key];
+            const format = (number: number) => isOpacity ? `${Math.round(number * 100)}%` : `${number} px`;
+            return <label key={control.key} className="appearance-range-control"><span><b>{control.label}</b><strong>{format(value)}</strong></span><input type="range" min={control.min} max={control.max} step={control.step} value={value} onChange={event => updateControl(control.key, Number(event.target.value))} disabled={busy} /><small><i>{format(control.min)}</i><i>{format(control.max)}</i></small></label>;
+          })}
         </div>
       </section>
 

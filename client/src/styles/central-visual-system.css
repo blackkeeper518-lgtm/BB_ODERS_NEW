@@ -232,14 +232,15 @@
   }
 
   :where([data-visual-scope="desktop-app"] .central-visual-sidebar) {
-    background: var(--room-surface-muted) !important;
+    background: var(--sidebar-surface, var(--room-surface-muted)) !important;
     border-right: var(--frame-width) var(--frame-style) color-mix(in srgb, var(--frame-color) 38%, transparent) !important;
     color: var(--text-primary) !important;
+    backdrop-filter: blur(var(--sidebar-blur, 0px)) saturate(1.12);
   }
 
   :where([data-visual-scope="desktop-app"] .central-visual-sidebar [data-slot="sidebar-inner"],
     [data-visual-scope="desktop-app"] .central-visual-sidebar [data-slot="sidebar-container"]) {
-    background: var(--room-surface-muted) !important;
+    background: var(--sidebar-surface, var(--room-surface-muted)) !important;
     color: var(--text-primary) !important;
   }
 
@@ -414,13 +415,18 @@
   :where([data-visual-scope="desktop-app"] .central-visual-sidebar),
   :where([data-visual-scope="desktop-app"] .central-visual-sidebar [data-slot="sidebar-container"]),
   :where([data-visual-scope="desktop-app"] .central-visual-sidebar [data-slot="sidebar-inner"]) {
-    background: var(--dark-base-0) !important;
-    box-shadow: none !important;
+    background: transparent !important;
     border-radius: 0 !important;
   }
 
   :where([data-visual-scope="desktop-app"] .central-visual-sidebar [data-slot="sidebar-container"]) {
-    border-right: 1px solid color-mix(in srgb, var(--frame-color) 26%, transparent) !important;
+    background: var(--sidebar-surface, var(--room-surface-muted)) !important;
+    backdrop-filter: blur(var(--sidebar-blur, 0px)) saturate(1.12);
+    box-shadow: var(--sidebar-shadow, none) !important;
+  }
+
+  :where([data-visual-scope="desktop-app"] .central-visual-sidebar [data-slot="sidebar-container"]) {
+    border-right: var(--frame-width) var(--frame-style) color-mix(in srgb, var(--frame-color) 38%, transparent) !important;
   }
 
   :where([data-visual-scope="desktop-app"] .central-visual-sidebar-menu) {

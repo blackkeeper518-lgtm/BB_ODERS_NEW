@@ -22,10 +22,10 @@ describe("global appearance normalization", () => {
     expect(normalizeAppearanceDocument(null)).toEqual(DEFAULT_APPEARANCE);
     expect(normalizeAppearanceDocument({
       layers: { accent_theme: "../unsafe value", frame: "corner-kit" },
-      controls: { cardRadiusPx: 1000, frameTickLengthPx: 1000, backgroundOpacity: -2, buttonGlowPx: "not-a-number" },
+      controls: { cardRadiusPx: 1000, frameTickLengthPx: 1000, backgroundOpacity: -2, menuOpacity: 5, menuBlurPx: -1, buttonGlowPx: "not-a-number" },
     })).toEqual({
       layers: { ...DEFAULT_APPEARANCE.layers, frame: "corner-kit" },
-      controls: { ...DEFAULT_APPEARANCE.controls, cardRadiusPx: 48, frameTickLengthPx: 48, backgroundOpacity: 0 },
+      controls: { ...DEFAULT_APPEARANCE.controls, cardRadiusPx: 48, frameTickLengthPx: 48, backgroundOpacity: 0, menuOpacity: 1, menuBlurPx: 0 },
     });
   });
 
@@ -43,7 +43,7 @@ describe("global appearance normalization", () => {
       scope_key: "some-room",
       source_preset_key: "selected-preset",
       schema_version: 3,
-      appearance: { layers: { dark_base: "night", accent_theme: "mint", background: "horizon", card_material: "glass", frame: "double", state: "signal", button_style: "outline" }, controls: { cardRadiusPx: 17, frameTickLengthPx: 22, backgroundOpacity: 0.25, buttonRadiusPx: 4 } },
+      appearance: { layers: { dark_base: "night", accent_theme: "mint", background: "horizon", card_material: "glass", frame: "double", state: "signal", button_style: "outline" }, controls: { cardRadiusPx: 17, frameTickLengthPx: 22, backgroundOpacity: 0.25, menuOpacity: 0.45, menuBlurPx: 9, buttonRadiusPx: 4 } },
     });
     const tokens = resolveAppearanceTokens(data);
 
@@ -58,6 +58,9 @@ describe("global appearance normalization", () => {
     expect(tokens["--card-opacity"]).toBe("0.72");
     expect(tokens["--frame-style"]).toBe("double");
     expect(tokens["--frame-tick-length"]).toBe("22px");
+    expect(tokens["--sidebar-surface"]).toBe("color-mix(in srgb, #202122 45%, transparent)");
+    expect(tokens["--sidebar-blur"]).toBe("9px");
+    expect(tokens["--sidebar-shadow"]).toBe("8px 0 9px color-mix(in srgb, #12ab34 8%, transparent)");
     expect(tokens["--app-background-overlay"]).toBe("rgba(2, 3, 6, 0.75)");
     expect(tokens["--button-radius"]).toBe("4px");
     expect(tokens["--global-button-style"]).toBe("outline");
@@ -117,6 +120,9 @@ describe("desktop and Mobile Inbox appearance boundary", () => {
     expect(roomStyles).not.toContain('html[data-appearance-background-key="original-space"] .global-theme-runtime .secret-gallery-page');
     expect(roomStyles).not.toContain("appearance-background-drift");
     expect(styles).toContain('[data-visual-scope="desktop-app"] [data-slot="button"]');
+    expect(styles).toContain("background: var(--sidebar-surface, var(--room-surface-muted)) !important");
+    expect(styles).toContain("backdrop-filter: blur(var(--sidebar-blur, 0px)) saturate(1.12)");
+    expect(styles).toContain("box-shadow: var(--sidebar-shadow, none) !important");
     expect(styles).toContain(':where([data-visual-scope="mobile-inbox"]) .central-visual-button');
     expect(bridge).toContain('document.querySelector<HTMLElement>(".global-theme-runtime")');
     expect(bridge).toContain("target.style.setProperty(name, value)");

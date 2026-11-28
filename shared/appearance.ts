@@ -8,6 +8,8 @@ export type AppearanceControls = {
   borderWidthPx: number;
   frameTickLengthPx: number;
   backgroundOpacity: number;
+  menuOpacity: number;
+  menuBlurPx: number;
   buttonRadiusPx: number;
   buttonGlowPx: number;
 };
@@ -42,6 +44,8 @@ export const DEFAULT_APPEARANCE: AppearanceDocument = {
     borderWidthPx: 1,
     frameTickLengthPx: 18,
     backgroundOpacity: 1,
+    menuOpacity: 0.72,
+    menuBlurPx: 14,
     buttonRadiusPx: 8,
     buttonGlowPx: 12,
   },
@@ -53,6 +57,8 @@ const CONTROL_LIMITS: Record<keyof AppearanceControls, [number, number]> = {
   borderWidthPx: [0, 6],
   frameTickLengthPx: [4, 48],
   backgroundOpacity: [0, 1],
+  menuOpacity: [0.3, 1],
+  menuBlurPx: [0, 36],
   buttonRadiusPx: [0, 32],
   buttonGlowPx: [0, 60],
 };
@@ -183,6 +189,9 @@ export function resolveAppearanceTokens(data: GlobalAppearanceData): Record<stri
     "--panel-surface": `color-mix(in srgb, ${panel} ${materialOpacity}, transparent)`,
     "--panel-border": line,
     "--panel-radius": `${controls.cardRadiusPx}px`,
+    "--sidebar-surface": `color-mix(in srgb, ${panel} ${Math.round(controls.menuOpacity * 100)}%, transparent)`,
+    "--sidebar-blur": `${controls.menuBlurPx}px`,
+    "--sidebar-shadow": controls.cardGlowPx > 0 ? `8px 0 ${Math.round(controls.cardGlowPx * 0.35)}px color-mix(in srgb, ${primary} 8%, transparent)` : "none",
     "--card-surface": `color-mix(in srgb, ${panel} ${materialOpacity}, transparent)`,
     "--card-material-image": cardMaterialImage,
     "--card-surface-raised": panel2,
