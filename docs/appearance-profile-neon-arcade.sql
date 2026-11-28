@@ -82,8 +82,6 @@ values
         'borderWidthPx', 1,
         'frameTickLengthPx', 30,
         'backgroundOpacity', 0.85,
-        'menuOpacity', 0.72,
-        'menuBlurPx', 14,
         'buttonRadiusPx', 28,
         'buttonGlowPx', 14
       )
