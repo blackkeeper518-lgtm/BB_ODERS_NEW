@@ -53,6 +53,8 @@ describe("global appearance normalization", () => {
     expect(tokens["--app-canvas"]).toBe("#101112");
     expect(tokens["--accent-primary"]).toBe("#12ab34");
     expect(tokens["--app-background-layers"]).toContain("radial-gradient");
+    expect(tokens["--appearance-background-base"]).toBe("#101112");
+    expect(tokens["--global-primary"]).toBe("#12ab34");
     expect(tokens["--card-opacity"]).toBe("0.72");
     expect(tokens["--frame-style"]).toBe("double");
     expect(tokens["--frame-tick-length"]).toBe("22px");
@@ -105,17 +107,34 @@ describe("desktop and Mobile Inbox appearance boundary", () => {
 
   it("applies real frame/background/button styling only inside the central desktop scope", () => {
     const styles = readFileSync(new URL("../styles/central-visual-system.css", import.meta.url), "utf8");
+    const roomStyles = readFileSync(new URL("../index.css", import.meta.url), "utf8");
     const bridge = readFileSync(new URL("./global-appearance.ts", import.meta.url), "utf8");
     expect(styles).toContain('data-global-appearance-frame="ticks"');
     expect(styles).toContain('data-global-appearance-frame="bracket"');
     expect(styles).toContain('data-global-button-style="gradient"');
-    expect(styles).toContain("--app-background-overlay");
+    expect(roomStyles).toContain("--app-background-overlay");
+    expect(roomStyles).toContain("--appearance-background-layers");
+    expect(roomStyles).not.toContain('html[data-appearance-background-key="original-space"] .global-theme-runtime .secret-gallery-page');
     expect(styles).toContain('[data-visual-scope="desktop-app"] [data-slot="button"]');
     expect(styles).toContain(':where([data-visual-scope="mobile-inbox"]) .central-visual-button');
     expect(bridge).toContain('document.querySelector<HTMLElement>(".global-theme-runtime")');
     expect(bridge).toContain("target.style.setProperty(name, value)");
     expect(bridge).toContain("runtimeRoot?.style.removeProperty(name)");
     expect(bridge).not.toContain("root.style.removeProperty(name)");
+  });
+
+  it("previews unsaved drafts through the real desktop runtime and leaves Mobile Inbox isolated", () => {
+    const runtime = readFileSync(new URL("../contexts/GlobalThemeRuntime.tsx", import.meta.url), "utf8");
+    const bridge = readFileSync(new URL("./global-appearance.ts", import.meta.url), "utf8");
+    const editor = readFileSync(new URL("../components/AppearanceControlRoom.tsx", import.meta.url), "utf8");
+
+    expect(bridge).toContain("GLOBAL_APPEARANCE_PREVIEW_EVENT");
+    expect(runtime).toContain("readGlobalAppearancePreview()");
+    expect(runtime).toContain("draftAppearance");
+    expect(runtime).toContain("const effectiveData = draftAppearance");
+    expect(editor).toContain("setGlobalAppearancePreview(isDirty ? draft : null)");
+    expect(editor).toContain("useEffect(() => () => setGlobalAppearancePreview(null), [])");
+    expect(editor).toContain("onClick={cancelDraft}");
   });
 
   it("ships all nine prototype backgrounds plus two optional legacy-friendly variants", () => {

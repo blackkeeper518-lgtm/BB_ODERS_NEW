@@ -2,8 +2,22 @@ import { APPEARANCE_SCOPE_KEY, DEFAULT_APPEARANCE, normalizeAppearanceDocument, 
 import { projectApi } from "@/lib/server-project-client";
 
 export const GLOBAL_APPEARANCE_EVENT = "bb-global-appearance-change";
+export const GLOBAL_APPEARANCE_PREVIEW_EVENT = "bb-global-appearance-preview";
 export { APPEARANCE_SCOPE_KEY, DEFAULT_APPEARANCE, normalizeAppearanceDocument };
 export type { AppearanceDocument, AppearanceGroup, GlobalAppearanceData };
+
+let activeGlobalAppearancePreview: AppearanceDocument | null = null;
+
+export function readGlobalAppearancePreview() {
+  return activeGlobalAppearancePreview;
+}
+
+export function setGlobalAppearancePreview(appearance: AppearanceDocument | null) {
+  activeGlobalAppearancePreview = appearance ? normalizeAppearanceDocument(appearance) : null;
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(GLOBAL_APPEARANCE_PREVIEW_EVENT, { detail: activeGlobalAppearancePreview }));
+  }
+}
 
 const GLOBAL_APPEARANCE_TOKEN_NAMES = Object.keys(resolveAppearanceTokens({
   options: [],
@@ -28,6 +42,7 @@ export function applyGlobalAppearanceTokens(data: GlobalAppearanceData) {
   root.dataset.globalAppearancePreset = data.settings.source_preset_key;
   root.dataset.globalAppearanceFrame = data.settings.appearance.layers.frame;
   root.dataset.globalButtonStyle = data.settings.appearance.layers.button_style;
+  root.dataset.globalAppearanceBackgroundKey = data.settings.appearance.layers.background;
 }
 
 export function clearGlobalAppearanceTokens() {
@@ -39,4 +54,5 @@ export function clearGlobalAppearanceTokens() {
   delete root.dataset.globalAppearancePreset;
   delete root.dataset.globalAppearanceFrame;
   delete root.dataset.globalButtonStyle;
+  delete root.dataset.globalAppearanceBackgroundKey;
 }
