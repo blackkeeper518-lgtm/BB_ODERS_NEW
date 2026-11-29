@@ -13,7 +13,6 @@
   --accent-soft: color-mix(in srgb, var(--global-primary, #f032a0) 16%, transparent);
   --accent-contrast: #090611;
   --accent-glow: color-mix(in srgb, var(--global-primary, #f032a0) 30%, transparent);
-  --card-surface: var(--global-surface, rgba(13, 8, 26, .72));
   --card-surface-raised: var(--panel2, rgba(22, 11, 38, .82));
   --card-border: var(--global-border, rgba(201, 46, 163, .36));
   --card-border-strong: var(--global-primary, #f032a0);
@@ -103,7 +102,7 @@
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero {
   border: var(--frame-width, 1px) solid color-mix(in srgb, var(--frame-color, var(--global-primary, #d434aa)) 48%, transparent) !important;
   border-radius: var(--card-radius, 12px) !important;
-  background: linear-gradient(110deg, color-mix(in srgb, var(--global-primary, #110920) 15%, var(--card-surface, transparent)), var(--card-surface, rgba(19,9,33,.48)), color-mix(in srgb, var(--global-accent, #081122) 12%, var(--card-surface, transparent))) !important;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--global-primary, #110920) 9%, transparent), color-mix(in srgb, var(--card-surface, transparent) 48%, transparent) 52%, color-mix(in srgb, var(--global-accent, #081122) 8%, transparent)) !important;
   box-shadow: inset 0 1px rgba(255,255,255,.06), var(--card-shadow, 0 12px 32px rgba(0,0,0,.2)) !important;
   backdrop-filter: blur(var(--card-blur, 10px));
 }
@@ -111,7 +110,7 @@
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero .cyber-title { color: var(--global-text, #f8f2ff) !important; text-shadow: 0 0 24px color-mix(in srgb, var(--global-primary, #d62fb0) 22%, transparent); }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero .orbit-kicker,
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero h1 span { color: var(--global-primary, #f44ca9) !important; }
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-clock { border-color: color-mix(in srgb, var(--global-primary, #e33da9) 46%, transparent) !important; background: var(--card-surface, rgba(13,8,28,.72)) !important; color: var(--global-text, #f9efff) !important; box-shadow: var(--card-shadow, 0 0 20px rgba(211,47,176,.12)) !important; backdrop-filter: blur(var(--card-blur, 12px)); }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-clock { border-color: color-mix(in srgb, var(--global-primary, #e33da9) 46%, transparent) !important; background: color-mix(in srgb, var(--card-surface, #0d081c) 48%, transparent) !important; color: var(--global-text, #f9efff) !important; box-shadow: var(--card-shadow, 0 0 20px rgba(211,47,176,.12)) !important; backdrop-filter: blur(var(--card-blur, 12px)); }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-clock-label,
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-clock strong { color: var(--global-accent, #42d9ef) !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-clock-date { color: var(--global-text-muted, #c8bdd9) !important; }
@@ -125,7 +124,7 @@
   position: relative; overflow: hidden;
   border: var(--frame-width, 1px) solid color-mix(in srgb, var(--frame-color, var(--global-primary, #d636aa)) calc(var(--frame-opacity, .8) * 100%), transparent) !important;
   border-radius: var(--card-radius, 4px) !important;
-  background: linear-gradient(125deg, color-mix(in srgb, var(--global-primary, #d636aa) 10%, var(--card-surface, transparent)), var(--card-surface, rgba(16,8,30,.78)) 52%, color-mix(in srgb, var(--global-accent, #08a4cd) 8%, var(--card-surface, transparent))) !important;
+  background: linear-gradient(125deg, color-mix(in srgb, var(--global-primary, #d636aa) 10%, transparent), color-mix(in srgb, var(--card-surface, transparent) 46%, transparent) 52%, color-mix(in srgb, var(--global-accent, #08a4cd) 9%, transparent)) !important;
   box-shadow: var(--card-shadow, 0 12px 30px rgba(0,0,0,.2)) !important;
   backdrop-filter: blur(var(--card-blur, 10px));
   transition: border-color var(--motion-duration, 180ms) var(--motion-easing, ease-in-out), box-shadow var(--motion-duration, 180ms) var(--motion-easing, ease-in-out), transform var(--motion-duration, 180ms) var(--motion-easing, ease-in-out);
@@ -140,13 +139,13 @@
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-metric strong { color: var(--global-text, #f7f0ff) !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-panel > [data-slot="card-header"],
 .central-visual-shell[data-theme-room="bb-cosmic"] .order-detail-head { border-color: color-mix(in srgb, var(--global-primary, #d238ab) 36%, transparent) !important; background: color-mix(in srgb, var(--global-surface, #140a24) 52%, transparent) !important; }
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card { border-color: color-mix(in srgb, var(--global-primary, #b8379f) 32%, transparent) !important; border-radius: max(2px, calc(var(--card-radius, 12px) * .55)) !important; background: color-mix(in srgb, var(--card-surface, #0f081c) 70%, transparent) !important; box-shadow: none !important; transition: background var(--motion-duration, 180ms) ease, border-color var(--motion-duration, 180ms) ease, transform var(--motion-duration, 180ms) ease; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card { border-color: color-mix(in srgb, var(--global-primary, #b8379f) 32%, transparent) !important; border-radius: max(2px, calc(var(--card-radius, 12px) * .55)) !important; background: color-mix(in srgb, var(--card-surface, #0f081c) 38%, transparent) !important; box-shadow: none !important; transition: background var(--motion-duration, 180ms) ease, border-color var(--motion-duration, 180ms) ease, transform var(--motion-duration, 180ms) ease; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card:hover,
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card:focus-visible { border-color: color-mix(in srgb, var(--global-accent, #31d8ee) 62%, transparent) !important; background: color-mix(in srgb, var(--global-primary, #28143b) 16%, var(--card-surface, #10091d)) !important; transform: translateX(2px); }
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card-selected { border-color: var(--global-primary, #e53ca8) !important; background: linear-gradient(90deg, color-mix(in srgb, var(--global-primary, #b82284) 30%, transparent), var(--card-surface, rgba(20,12,40,.57))) !important; box-shadow: inset 3px 0 var(--global-primary, #ed3fa6) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card:focus-visible { border-color: color-mix(in srgb, var(--global-accent, #31d8ee) 62%, transparent) !important; background: linear-gradient(90deg, color-mix(in srgb, var(--global-primary, #28143b) 16%, transparent), color-mix(in srgb, var(--card-surface, #10091d) 42%, transparent)) !important; transform: translateX(2px); }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card-selected { border-color: var(--global-primary, #e53ca8) !important; background: linear-gradient(90deg, color-mix(in srgb, var(--global-primary, #b82284) 30%, transparent), color-mix(in srgb, var(--card-surface, #140c28) 44%, transparent)) !important; box-shadow: inset 3px 0 var(--global-primary, #ed3fa6) !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card-latest::after { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--global-primary, #f035a8) 70%, transparent), color-mix(in srgb, var(--global-accent, #2dd7ed) 56%, transparent), transparent) !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card > div:first-child > span:first-child { color: var(--global-primary, #e85aaa) !important; }
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-search-drawer { border-color: color-mix(in srgb, var(--global-primary, #d932a9) 55%, transparent) !important; background: var(--card-surface, rgba(13,8,26,.92)) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-search-drawer { border-color: color-mix(in srgb, var(--global-primary, #d932a9) 55%, transparent) !important; background: color-mix(in srgb, var(--card-surface, #0d081a) 55%, transparent) !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .order-search-input,
 .central-visual-shell[data-theme-room="bb-cosmic"] .filter-field,
 .central-visual-shell[data-theme-room="bb-cosmic"] .order-filter-bar,
