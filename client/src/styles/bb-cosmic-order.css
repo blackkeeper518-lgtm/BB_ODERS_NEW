@@ -1,232 +1,178 @@
-/* BB Cosmic · one-room migration: visual layer only for /orders. */
+/* BB Cosmic Order Control — isolated to /orders. Palette and motion follow the supplied reference. */
 .central-visual-shell[data-theme-room="bb-cosmic"] {
-  --app-canvas: #060607;
-  --app-gutter: #070708;
-  --dark-base-0: #050506;
-  --dark-base-1: #0a090a;
-  --dark-base-2: #161011;
-  --room-surface-muted: rgba(10, 8, 9, .98);
-  --panel-surface: rgba(15, 11, 12, .94);
-  --panel-border: rgba(255, 91, 77, .3);
-  --accent-primary: #ff574d;
-  --accent-secondary: #ffb15e;
-  --accent-soft: rgba(255, 87, 77, .14);
-  --accent-contrast: #180908;
-  --accent-glow: rgba(255, 87, 77, .26);
-  --card-surface: rgba(15, 12, 13, .96);
-  --card-surface-raised: rgba(34, 18, 18, .98);
-  --card-border: rgba(255, 104, 84, .25);
-  --card-border-strong: rgba(255, 169, 92, .62);
-  --card-accent: rgba(255, 108, 82, .35);
-  --card-shadow: 0 12px 34px rgba(0, 0, 0, .38), 0 0 20px rgba(255, 73, 62, .055);
-  --control-surface: rgba(18, 14, 15, .94);
-  --control-surface-hover: rgba(37, 20, 19, .96);
-  --control-border: rgba(255, 125, 92, .3);
-  --control-focus: #ffae59;
-  background:
-    radial-gradient(ellipse at 92% 7%, rgba(255, 67, 49, .15), transparent 31rem),
-    radial-gradient(ellipse at 68% 0%, rgba(255, 154, 65, .075), transparent 25rem),
-    #060607 !important;
+  --app-canvas: #080611;
+  --app-gutter: #080611;
+  --dark-base-0: #080611;
+  --dark-base-1: #0d091a;
+  --dark-base-2: #171026;
+  --room-surface-muted: rgba(13, 8, 25, .78);
+  --panel-surface: rgba(15, 8, 29, .75);
+  --panel-border: rgba(213, 55, 174, .36);
+  --accent-primary: #f032a0;
+  --accent-secondary: #24d9ef;
+  --accent-soft: rgba(224, 41, 163, .16);
+  --accent-contrast: #100716;
+  --accent-glow: rgba(222, 39, 169, .35);
+  --card-surface: rgba(13, 8, 26, .72);
+  --card-surface-raised: rgba(22, 11, 38, .82);
+  --card-border: rgba(201, 46, 163, .36);
+  --card-border-strong: rgba(40, 213, 238, .7);
+  --card-accent: rgba(240, 48, 160, .4);
+  --card-shadow: 0 12px 36px rgba(0,0,0,.32), 0 0 26px rgba(211,38,169,.08);
+  --control-surface: rgba(16, 9, 30, .8);
+  --control-surface-hover: rgba(36, 14, 49, .9);
+  --control-border: rgba(197, 57, 171, .34);
+  --control-focus: #30d8f2;
+  position: relative;
+  isolation: isolate;
+  background: #080611 !important;
+  color: #f6efff;
 }
 
+/* Moving starfield, fine grid and soft magenta/cyan aurora remain behind content. */
+.central-visual-shell[data-theme-room="bb-cosmic"]::before,
+.central-visual-shell[data-theme-room="bb-cosmic"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.central-visual-shell[data-theme-room="bb-cosmic"]::before {
+  background-image:
+    radial-gradient(ellipse at 78% 10%, rgba(187, 27, 132, .25), transparent 35%),
+    radial-gradient(ellipse at 4% 85%, rgba(7, 164, 205, .18), transparent 33%),
+    linear-gradient(rgba(175, 114, 208, .07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(175, 114, 208, .07) 1px, transparent 1px),
+    radial-gradient(circle, rgba(236, 218, 255, .58) 0 1px, transparent 1.4px);
+  background-size: auto, auto, 40px 40px, 40px 40px, 173px 149px;
+  background-position: center, center, 0 0, 0 0, 20px 12px;
+  animation: bb-cosmic-grid-drift 48s linear infinite;
+}
+.central-visual-shell[data-theme-room="bb-cosmic"]::after {
+  inset: -22%;
+  background: radial-gradient(ellipse at 70% 35%, rgba(217, 27, 146, .16), transparent 35%), radial-gradient(ellipse at 25% 76%, rgba(0, 186, 218, .13), transparent 31%);
+  filter: blur(34px);
+  animation: bb-cosmic-nebula 22s ease-in-out infinite alternate;
+}
+@keyframes bb-cosmic-grid-drift {
+  from { background-position: center, center, 0 0, 0 0, 20px 12px; }
+  to { background-position: center, center, 40px 40px, 40px 40px, 193px 161px; }
+}
+@keyframes bb-cosmic-nebula {
+  from { transform: translate3d(-1.5%, 1%, 0) scale(.98); opacity: .7; }
+  to { transform: translate3d(1.5%, -1%, 0) scale(1.04); opacity: 1; }
+}
+
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-inset,
+.central-visual-shell[data-theme-room="bb-cosmic"] main {
+  background: transparent !important;
+}
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-sidebar,
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-sidebar [data-slot="sidebar-container"],
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-sidebar [data-slot="sidebar-inner"] {
-  background: linear-gradient(180deg, #0b090a 0%, #080809 55%, #090708 100%) !important;
-  border-color: rgba(255, 91, 77, .28) !important;
+  background: rgba(8, 6, 18, .76) !important;
+  border-color: rgba(194, 53, 163, .28) !important;
+  backdrop-filter: blur(14px);
 }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-sidebar-header,
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-sidebar-footer {
-  border-color: rgba(255, 91, 77, .24) !important;
-}
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-sidebar-footer { border-color: rgba(199, 54, 167, .26) !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-nav-brand-mark {
-  color: #ffb15e;
-  border: 1px solid rgba(255, 126, 83, .5);
-  background: rgba(255, 93, 67, .1);
-  box-shadow: 0 0 15px rgba(255, 73, 62, .13);
+  color: #39def2; border: 1px solid rgba(45, 217, 238, .55);
+  background: linear-gradient(135deg, rgba(234, 42, 154, .24), rgba(20, 187, 220, .2));
+  box-shadow: 0 0 22px rgba(197, 42, 171, .22);
 }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-nav-item[data-active="true"],
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-nav-item[aria-current="page"] {
-  color: #fff0e8 !important;
-  border: 1px solid rgba(255, 97, 78, .48);
-  background: linear-gradient(100deg, rgba(255, 77, 61, .19), rgba(255, 158, 72, .08)) !important;
-  box-shadow: inset 2px 0 #ff6551, 0 0 18px rgba(255, 80, 64, .09);
+  color: #fff !important; border: 1px solid rgba(234, 52, 167, .7);
+  background: linear-gradient(100deg, rgba(233, 44, 157, .23), rgba(31, 182, 224, .12)) !important;
+  box-shadow: inset 3px 0 #f032a0, 0 0 22px rgba(223, 40, 164, .16);
 }
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-nav-item:hover {
-  background: rgba(255, 95, 75, .1) !important;
-}
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-nav-item:hover { background: rgba(204, 42, 160, .14) !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-utility-strip {
-  border-color: rgba(255, 104, 82, .32) !important;
-  background: linear-gradient(105deg, rgba(13, 11, 12, .96), rgba(22, 13, 12, .93) 72%, rgba(12, 10, 11, .96)) !important;
-  box-shadow: inset 0 1px rgba(255,255,255,.035), 0 6px 24px rgba(0,0,0,.27), 0 0 20px rgba(255,70,57,.04) !important;
+  border-color: rgba(190, 62, 171, .38) !important;
+  background: rgba(10, 7, 21, .72) !important;
+  box-shadow: 0 6px 30px rgba(0,0,0,.2), 0 0 22px rgba(210, 39, 164, .08) !important;
+  backdrop-filter: blur(16px);
 }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-utility-room,
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-utility-live {
-  color: #ffb15e !important;
-}
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-utility-live { color: #38d8ee !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-utility-search,
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-nav-toggle {
-  border: 1px solid rgba(255, 111, 83, .3);
-  background: rgba(255, 92, 69, .075) !important;
-  color: #ffe8dc !important;
+  border: 1px solid rgba(47, 211, 236, .38); background: rgba(20, 153, 188, .1) !important; color: #eafaff !important;
 }
 
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-room {
-  position: relative;
-  isolation: isolate;
-  color: #f4e9e7;
-}
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-room { position: relative; isolation: isolate; color: #f4efff; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-room::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -1rem -1.25rem 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 91% 2%, rgba(255, 76, 57, .23), transparent 22rem),
-    radial-gradient(ellipse at 78% 5%, rgba(255, 163, 70, .1), transparent 17rem),
-    radial-gradient(circle at 14% 19%, rgba(255,255,255,.34) 0 1px, transparent 1.3px),
-    radial-gradient(circle at 71% 42%, rgba(255,175,111,.3) 0 1px, transparent 1.2px);
-  background-size: auto, auto, 127px 113px, 193px 177px;
-  opacity: .9;
+  content: ""; position: absolute; z-index: -1; inset: -1rem -1.25rem 0; pointer-events: none;
+  background: radial-gradient(ellipse at 78% 2%, rgba(215, 33, 150, .18), transparent 35%), radial-gradient(ellipse at 6% 86%, rgba(0, 177, 216, .13), transparent 32%);
+  animation: bb-cosmic-nebula 18s ease-in-out infinite alternate;
 }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero {
-  border-color: rgba(255, 105, 78, .38) !important;
-  border-radius: 13px !important;
-  background:
-    radial-gradient(ellipse at 92% 5%, rgba(255, 72, 50, .25), transparent 19rem),
-    linear-gradient(105deg, rgba(13, 11, 12, .97), rgba(19, 12, 12, .94) 58%, rgba(11, 10, 11, .97)) !important;
-  box-shadow: inset 0 1px rgba(255,255,255,.055), 0 12px 34px rgba(0,0,0,.32), 0 0 30px rgba(255,65,48,.075) !important;
+  border: 1px solid rgba(212, 52, 170, .45) !important; border-radius: 12px !important;
+  background: linear-gradient(110deg, rgba(17, 9, 32, .78), rgba(19, 9, 33, .48), rgba(8, 17, 34, .75)) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.06), 0 12px 32px rgba(0,0,0,.2) !important;
+  backdrop-filter: blur(10px);
 }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero h1,
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero .cyber-title { color: #f8f2ff !important; text-shadow: 0 0 24px rgba(214, 47, 176, .22); }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero .orbit-kicker,
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero .cyber-title span {
-  color: #ffb15e !important;
-}
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero .cyber-title {
-  color: #fff5ef !important;
-  text-shadow: 0 0 16px rgba(255, 93, 66, .18);
-}
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero h1 span { color: #f44ca9 !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-clock {
-  border-color: rgba(255, 119, 84, .34) !important;
-  background: linear-gradient(145deg, rgba(13, 10, 11, .98), rgba(28, 13, 12, .96)) !important;
-  color: #fff0e8 !important;
-  box-shadow: inset 0 1px rgba(255,255,255,.04), 0 0 20px rgba(255,78,62,.1) !important;
+  border-color: rgba(227, 61, 169, .46) !important; background: rgba(13, 8, 28, .72) !important; color: #f9efff !important;
+  box-shadow: 0 0 20px rgba(211, 47, 176, .12) !important; backdrop-filter: blur(12px);
 }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-clock-label,
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-clock strong {
-  color: #ffb15e !important;
-  text-shadow: 0 0 12px rgba(255, 136, 71, .25) !important;
-}
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-clock-date { color: #ffded1 !important; }
-.central-visual-shell[data-theme-room="bb-cosmic"] .live-chip {
-  border-color: rgba(255, 153, 92, .42) !important;
-  color: #ffd6c3 !important;
-  background: rgba(255, 97, 72, .09) !important;
-}
-.central-visual-shell[data-theme-room="bb-cosmic"] .live-dot {
-  background: #ff7657 !important;
-  box-shadow: 0 0 10px rgba(255, 91, 70, .7) !important;
-}
-.central-visual-shell[data-theme-room="bb-cosmic"] .signal-ticker {
-  border: 1px solid rgba(255, 104, 80, .22);
-  background: rgba(13, 10, 11, .7);
-  color: rgba(255, 185, 139, .6);
-}
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-clock strong { color: #42d9ef !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-clock-date { color: #c8bdd9 !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .live-chip { border-color: rgba(49, 214, 238, .44) !important; color: #a4f3ff !important; background: rgba(22, 173, 210, .1) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .live-dot { background: #2edbf2 !important; box-shadow: 0 0 12px rgba(46, 219, 242, .82) !important; animation: bb-cosmic-pulse 2.2s ease-in-out infinite; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .signal-ticker { border: 1px solid rgba(211, 49, 164, .28); background: rgba(12, 7, 23, .48); color: rgba(228, 178, 227, .7); }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-metric {
-  border-color: rgba(255, 112, 84, .22) !important;
-  background: linear-gradient(145deg, rgba(20, 14, 14, .97), rgba(10, 9, 10, .98)) !important;
-  box-shadow: inset 0 1px rgba(255,255,255,.035), 0 9px 24px rgba(0,0,0,.3), 0 0 15px rgba(255,68,56,.04) !important;
+  position: relative; overflow: hidden; border-color: rgba(218, 52, 170, .62) !important; border-radius: 3px !important;
+  background: linear-gradient(120deg, rgba(22, 10, 39, .78), rgba(19, 12, 37, .62), rgba(9, 25, 43, .7)) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.05), 0 8px 24px rgba(0,0,0,.18) !important; backdrop-filter: blur(8px);
 }
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-metric:hover {
-  border-color: rgba(255, 158, 91, .52) !important;
-  box-shadow: 0 0 18px rgba(255, 84, 64, .11), 0 10px 25px rgba(0,0,0,.3) !important;
-}
-.central-visual-shell[data-theme-room="bb-cosmic"] .order-safety-radar {
-  border-color: rgba(255, 116, 86, .29) !important;
-  background: radial-gradient(ellipse at 6% 0%, rgba(255, 82, 62, .12), transparent 44%), linear-gradient(105deg, rgba(15, 11, 12, .97), rgba(21, 13, 13, .96)) !important;
-  box-shadow: inset 0 1px rgba(255,255,255,.04), 0 10px 27px rgba(0,0,0,.25), 0 0 18px rgba(255,72,59,.045) !important;
-}
-.central-visual-shell[data-theme-room="bb-cosmic"] .order-safety-radar-grid {
-  background-image: linear-gradient(rgba(255, 133, 94, .08) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 133, 94, .08) 1px, transparent 1px), radial-gradient(circle at 14% 50%, rgba(255, 114, 80, .16), transparent 34%);
-}
-.central-visual-shell[data-theme-room="bb-cosmic"] .order-safety-radar-marquee { color: rgba(255, 172, 122, .25); }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-metric:hover { border-color: #36dcef !important; box-shadow: 0 0 24px rgba(37, 197, 232, .16) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-metric strong { color: #f7f0ff !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-panel,
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-detail-card {
-  border-color: rgba(255, 105, 82, .32) !important;
-  border-radius: 13px !important;
-  background: linear-gradient(145deg, rgba(13, 11, 12, .98), rgba(8, 8, 9, .98) 64%, rgba(15, 9, 10, .98)) !important;
-  box-shadow: inset 0 1px rgba(255,255,255,.035), 0 14px 40px rgba(0,0,0,.38), 0 0 22px rgba(255,73,62,.055) !important;
+  border: 1px solid rgba(214, 51, 169, .6) !important; border-radius: 3px !important;
+  background: linear-gradient(145deg, rgba(16, 8, 30, .78), rgba(9, 8, 22, .64) 68%, rgba(8, 20, 35, .7)) !important;
+  box-shadow: 0 12px 34px rgba(0,0,0,.2) !important; backdrop-filter: blur(10px);
 }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-panel > [data-slot="card-header"],
-.central-visual-shell[data-theme-room="bb-cosmic"] .order-detail-head {
-  border-color: rgba(255, 107, 82, .24) !important;
-  background: linear-gradient(100deg, rgba(33, 15, 14, .92), rgba(17, 12, 13, .96) 54%, rgba(12, 11, 12, .98)) !important;
-}
+.central-visual-shell[data-theme-room="bb-cosmic"] .order-detail-head { border-color: rgba(210, 56, 171, .36) !important; background: rgba(20, 10, 36, .52) !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card {
-  border-color: rgba(255, 112, 88, .23) !important;
-  border-radius: 10px !important;
-  background: linear-gradient(130deg, rgba(20, 14, 14, .98), rgba(10, 10, 11, .98) 70%, rgba(17, 10, 11, .98)) !important;
-  box-shadow: inset 0 1px rgba(255,255,255,.035), 0 6px 18px rgba(0,0,0,.27) !important;
+  border-color: rgba(184, 55, 159, .26) !important; border-radius: 2px !important;
+  background: rgba(15, 8, 28, .46) !important; box-shadow: none !important;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
 }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card:hover,
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card:focus-visible {
-  border-color: rgba(255, 167, 94, .56) !important;
-  background: linear-gradient(120deg, rgba(38, 19, 17, .98), rgba(19, 13, 14, .98)) !important;
-  box-shadow: 0 0 0 1px rgba(255, 125, 79, .1), 0 0 20px rgba(255, 87, 67, .1) !important;
-}
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card-selected {
-  border-color: rgba(255, 128, 86, .76) !important;
-  background: linear-gradient(105deg, rgba(75, 26, 21, .56), rgba(30, 17, 17, .98) 55%, rgba(17, 13, 14, .98)) !important;
-  box-shadow: inset 3px 0 #ff7154, 0 0 0 1px rgba(255, 126, 81, .1), 0 0 22px rgba(255, 74, 59, .12) !important;
-}
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card-latest::after {
-  background: linear-gradient(90deg, transparent, rgba(255, 146, 91, .5), rgba(255, 77, 62, .34), transparent) !important;
-}
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card > div:first-child > span:first-child {
-  color: #ffd3b6 !important;
-  text-shadow: 0 0 10px rgba(255, 111, 75, .2);
-}
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-search-drawer {
-  border-color: rgba(255, 104, 81, .32) !important;
-  background: radial-gradient(ellipse at 90% 0%, rgba(255, 77, 57, .1), transparent 34%), linear-gradient(145deg, #100c0d, #080809 76%) !important;
-}
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card:focus-visible { border-color: rgba(49, 216, 238, .62) !important; background: rgba(40, 20, 59, .62) !important; transform: translateX(2px); }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card-selected { border-color: #e53ca8 !important; background: linear-gradient(90deg, rgba(184, 34, 132, .3), rgba(20, 12, 40, .57)) !important; box-shadow: inset 3px 0 #ed3fa6 !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card-latest::after { background: linear-gradient(90deg, transparent, rgba(240, 53, 168, .7), rgba(45, 215, 237, .56), transparent) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card > div:first-child > span:first-child { color: #e85aaa !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-search-drawer { border-color: rgba(217, 50, 169, .55) !important; background: rgba(13, 8, 26, .92) !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .order-search-input,
 .central-visual-shell[data-theme-room="bb-cosmic"] .filter-field,
 .central-visual-shell[data-theme-room="bb-cosmic"] .order-filter-bar,
-.central-visual-shell[data-theme-room="bb-cosmic"] .order-search-result-summary {
-  border-color: rgba(255, 117, 84, .25) !important;
-  background-color: rgba(20, 14, 14, .9) !important;
-}
+.central-visual-shell[data-theme-room="bb-cosmic"] .order-search-result-summary { border-color: rgba(200, 55, 167, .34) !important; background-color: rgba(17, 10, 31, .68) !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .order-search-input:focus-visible,
-.central-visual-shell[data-theme-room="bb-cosmic"] .filter-field:focus-within {
-  border-color: rgba(255, 181, 94, .7) !important;
-  box-shadow: 0 0 0 2px rgba(255, 118, 79, .1), 0 0 18px rgba(255, 89, 65, .12) !important;
-}
-.central-visual-shell[data-theme-room="bb-cosmic"] .order-manual-bridge {
-  border-color: rgba(255, 142, 88, .3);
-  color: #ffd4be;
-}
-.central-visual-shell[data-theme-room="bb-cosmic"] .order-manual-bridge:hover {
-  border-color: rgba(255, 169, 93, .64);
-  background: rgba(255, 91, 69, .1);
-}
-
-/* Keep the room status palette meaningful while warming neutral controls only. */
-.central-visual-shell[data-theme-room="bb-cosmic"] .text-cyan-100,
-.central-visual-shell[data-theme-room="bb-cosmic"] .text-cyan-200,
-.central-visual-shell[data-theme-room="bb-cosmic"] .text-cyan-300 { color: #ffd0b3 !important; }
-.central-visual-shell[data-theme-room="bb-cosmic"] .border-cyan-300\/15,
-.central-visual-shell[data-theme-room="bb-cosmic"] .border-cyan-300\/20,
-.central-visual-shell[data-theme-room="bb-cosmic"] .border-cyan-300\/25 { border-color: rgba(255, 124, 86, .26) !important; }
-.central-visual-shell[data-theme-room="bb-cosmic"] :focus-visible { outline-color: #ffb15e; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .filter-field:focus-within { border-color: #35d8ef !important; box-shadow: 0 0 0 2px rgba(53, 216, 239, .14) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] :focus-visible { outline-color: #3bdcf0; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .order-warning-box[data-level="critical"] { border-color: rgba(255, 76, 110, .58) !important; }
+@keyframes bb-cosmic-pulse { 50% { opacity: .62; box-shadow: 0 0 4px rgba(46, 219, 242, .5); } }
 
 @media (max-width: 767px) {
   .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-utility-strip { margin-inline: .5rem !important; }
   .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-room { padding: .5rem !important; }
   .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero { padding: .85rem !important; }
-  .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero .hero-clock { width: 100%; }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-room::before { background-attachment: scroll; }
+  .central-visual-shell[data-theme-room="bb-cosmic"]::before,
+  .central-visual-shell[data-theme-room="bb-cosmic"]::after,
+  .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-room::before,
+  .central-visual-shell[data-theme-room="bb-cosmic"] .live-dot { animation: none !important; }
+  .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card { transition: none !important; }
 }
