@@ -1,35 +1,37 @@
-/* BB Cosmic Order Control — isolated to /orders. Palette and motion follow the supplied reference. */
+/* BB Cosmic Order Control. All palette, material and frame values bridge to the live Global Appearance tokens. */
 .central-visual-shell[data-theme-room="bb-cosmic"] {
-  --app-canvas: #080611;
-  --app-gutter: #080611;
-  --dark-base-0: #080611;
-  --dark-base-1: #0d091a;
-  --dark-base-2: #171026;
-  --room-surface-muted: rgba(13, 8, 25, .78);
-  --panel-surface: rgba(15, 8, 29, .75);
-  --panel-border: rgba(213, 55, 174, .36);
-  --accent-primary: #f032a0;
-  --accent-secondary: #24d9ef;
-  --accent-soft: rgba(224, 41, 163, .16);
-  --accent-contrast: #100716;
-  --accent-glow: rgba(222, 39, 169, .35);
-  --card-surface: rgba(13, 8, 26, .72);
-  --card-surface-raised: rgba(22, 11, 38, .82);
-  --card-border: rgba(201, 46, 163, .36);
-  --card-border-strong: rgba(40, 213, 238, .7);
-  --card-accent: rgba(240, 48, 160, .4);
-  --card-shadow: 0 12px 36px rgba(0,0,0,.32), 0 0 26px rgba(211,38,169,.08);
-  --control-surface: rgba(16, 9, 30, .8);
-  --control-surface-hover: rgba(36, 14, 49, .9);
-  --control-border: rgba(197, 57, 171, .34);
-  --control-focus: #30d8f2;
-  position: relative;
-  isolation: isolate;
-  background: #080611 !important;
-  color: #f6efff;
+  --app-canvas: var(--global-bg, #080611);
+  --app-gutter: var(--global-bg, #080611);
+  --dark-base-0: var(--global-bg, #080611);
+  --dark-base-1: var(--global-surface, #10091d);
+  --dark-base-2: var(--panel2, #171026);
+  --room-surface-muted: color-mix(in srgb, var(--global-bg, #080611) 84%, transparent);
+  --panel-surface: var(--card-surface, rgba(15, 8, 29, .75));
+  --panel-border: var(--global-border, rgba(213, 55, 174, .36));
+  --accent-primary: var(--global-primary, #f032a0);
+  --accent-secondary: var(--global-accent, #24d9ef);
+  --accent-soft: color-mix(in srgb, var(--global-primary, #f032a0) 16%, transparent);
+  --accent-contrast: #090611;
+  --accent-glow: color-mix(in srgb, var(--global-primary, #f032a0) 30%, transparent);
+  --card-surface: var(--global-surface, rgba(13, 8, 26, .72));
+  --card-surface-raised: var(--panel2, rgba(22, 11, 38, .82));
+  --card-border: var(--global-border, rgba(201, 46, 163, .36));
+  --card-border-strong: var(--global-primary, #f032a0);
+  --card-accent: var(--global-accent, #24d9ef);
+  --card-shadow: 0 12px var(--global-glow, 26px) color-mix(in srgb, var(--global-primary, #f032a0) 20%, transparent);
+  --control-surface: color-mix(in srgb, var(--global-surface, #10091d) 88%, transparent);
+  --control-surface-hover: color-mix(in srgb, var(--global-primary, #f032a0) 12%, var(--global-surface, #10091d));
+  --control-border: color-mix(in srgb, var(--global-primary, #f032a0) 40%, transparent);
+  --control-focus: var(--global-accent, #24d9ef);
+  color: var(--global-text, #f6efff);
+  background-color: var(--global-bg, #080611) !important;
+  background-image: linear-gradient(var(--app-background-overlay, transparent), var(--app-background-overlay, transparent)), var(--app-background-layers, none) !important;
+  background-position: center, center;
+  background-size: auto, var(--app-background-size, auto);
+  background-repeat: no-repeat;
 }
 
-/* Moving starfield, fine grid and soft magenta/cyan aurora remain behind content. */
+/* Moving star grid and colored nebula take their color from the selected accent pair. */
 .central-visual-shell[data-theme-room="bb-cosmic"]::before,
 .central-visual-shell[data-theme-room="bb-cosmic"]::after {
   content: "";
@@ -40,129 +42,120 @@
 }
 .central-visual-shell[data-theme-room="bb-cosmic"]::before {
   background-image:
-    radial-gradient(ellipse at 78% 10%, rgba(187, 27, 132, .25), transparent 35%),
-    radial-gradient(ellipse at 4% 85%, rgba(7, 164, 205, .18), transparent 33%),
-    linear-gradient(rgba(175, 114, 208, .07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(175, 114, 208, .07) 1px, transparent 1px),
-    radial-gradient(circle, rgba(236, 218, 255, .58) 0 1px, transparent 1.4px);
+    radial-gradient(ellipse at 78% 10%, color-mix(in srgb, var(--global-primary, #d92796) 22%, transparent), transparent 35%),
+    radial-gradient(ellipse at 4% 85%, color-mix(in srgb, var(--global-accent, #08a4cd) 18%, transparent), transparent 33%),
+    linear-gradient(color-mix(in srgb, var(--global-primary, #b06ed0) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--global-primary, #b06ed0) 7%, transparent) 1px, transparent 1px),
+    radial-gradient(circle, color-mix(in srgb, var(--global-text, #eadbff) 58%, transparent) 0 1px, transparent 1.4px);
   background-size: auto, auto, 40px 40px, 40px 40px, 173px 149px;
   background-position: center, center, 0 0, 0 0, 20px 12px;
   animation: bb-cosmic-grid-drift 48s linear infinite;
 }
 .central-visual-shell[data-theme-room="bb-cosmic"]::after {
   inset: -22%;
-  background: radial-gradient(ellipse at 70% 35%, rgba(217, 27, 146, .16), transparent 35%), radial-gradient(ellipse at 25% 76%, rgba(0, 186, 218, .13), transparent 31%);
+  background: radial-gradient(ellipse at 70% 35%, color-mix(in srgb, var(--global-primary, #d91b92) 16%, transparent), transparent 35%), radial-gradient(ellipse at 25% 76%, color-mix(in srgb, var(--global-accent, #00bada) 13%, transparent), transparent 31%);
   filter: blur(34px);
   animation: bb-cosmic-nebula 22s ease-in-out infinite alternate;
 }
-@keyframes bb-cosmic-grid-drift {
-  from { background-position: center, center, 0 0, 0 0, 20px 12px; }
-  to { background-position: center, center, 40px 40px, 40px 40px, 193px 161px; }
-}
-@keyframes bb-cosmic-nebula {
-  from { transform: translate3d(-1.5%, 1%, 0) scale(.98); opacity: .7; }
-  to { transform: translate3d(1.5%, -1%, 0) scale(1.04); opacity: 1; }
-}
+@keyframes bb-cosmic-grid-drift { from { background-position: center, center, 0 0, 0 0, 20px 12px; } to { background-position: center, center, 40px 40px, 40px 40px, 193px 161px; } }
+@keyframes bb-cosmic-nebula { from { transform: translate3d(-1.5%, 1%, 0) scale(.98); opacity: .7; } to { transform: translate3d(1.5%, -1%, 0) scale(1.04); opacity: 1; } }
 
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-inset,
-.central-visual-shell[data-theme-room="bb-cosmic"] main {
-  background: transparent !important;
-}
+.central-visual-shell[data-theme-room="bb-cosmic"] main { background: transparent !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-sidebar,
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-sidebar [data-slot="sidebar-container"],
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-sidebar [data-slot="sidebar-inner"] {
-  background: rgba(8, 6, 18, .76) !important;
-  border-color: rgba(194, 53, 163, .28) !important;
-  backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--global-surface, #10091d) 78%, transparent) !important;
+  border-color: color-mix(in srgb, var(--global-primary, #f032a0) 32%, transparent) !important;
+  backdrop-filter: blur(var(--sidebar-blur, 14px));
 }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-sidebar-header,
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-sidebar-footer { border-color: rgba(199, 54, 167, .26) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-sidebar-footer { border-color: color-mix(in srgb, var(--global-primary, #f032a0) 28%, transparent) !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-nav-brand-mark {
-  color: #39def2; border: 1px solid rgba(45, 217, 238, .55);
-  background: linear-gradient(135deg, rgba(234, 42, 154, .24), rgba(20, 187, 220, .2));
-  box-shadow: 0 0 22px rgba(197, 42, 171, .22);
+  color: var(--global-accent, #39def2); border: 1px solid color-mix(in srgb, var(--global-accent, #39def2) 55%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--global-primary, #ea2a9a) 24%, transparent), color-mix(in srgb, var(--global-accent, #14bbdc) 20%, transparent));
+  box-shadow: 0 0 var(--global-glow, 22px) color-mix(in srgb, var(--global-primary, #c52aab) 22%, transparent);
 }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-nav-item[data-active="true"],
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-nav-item[aria-current="page"] {
-  color: #fff !important; border: 1px solid rgba(234, 52, 167, .7);
-  background: linear-gradient(100deg, rgba(233, 44, 157, .23), rgba(31, 182, 224, .12)) !important;
-  box-shadow: inset 3px 0 #f032a0, 0 0 22px rgba(223, 40, 164, .16);
+  color: var(--global-text, #fff) !important; border: 1px solid color-mix(in srgb, var(--global-primary, #ea34a7) 70%, transparent);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--global-primary, #e92c9d) 23%, transparent), color-mix(in srgb, var(--global-accent, #1fb6e0) 12%, transparent)) !important;
+  box-shadow: inset 3px 0 var(--global-primary, #f032a0), 0 0 22px color-mix(in srgb, var(--global-primary, #df28a4) 16%, transparent);
 }
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-nav-item:hover { background: rgba(204, 42, 160, .14) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-nav-item:hover { background: color-mix(in srgb, var(--global-primary, #cc2aa0) 14%, transparent) !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-utility-strip {
-  border-color: rgba(190, 62, 171, .38) !important;
-  background: rgba(10, 7, 21, .72) !important;
-  box-shadow: 0 6px 30px rgba(0,0,0,.2), 0 0 22px rgba(210, 39, 164, .08) !important;
-  backdrop-filter: blur(16px);
+  border-color: color-mix(in srgb, var(--global-primary, #be3eab) 38%, transparent) !important;
+  background: color-mix(in srgb, var(--global-surface, #0a0715) 72%, transparent) !important;
+  box-shadow: 0 6px 30px rgba(0,0,0,.2), 0 0 22px color-mix(in srgb, var(--global-primary, #d227a4) 8%, transparent) !important;
+  backdrop-filter: blur(var(--sidebar-blur, 16px));
 }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-utility-room,
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-utility-live { color: #38d8ee !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-utility-live { color: var(--global-accent, #38d8ee) !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-utility-search,
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-nav-toggle {
-  border: 1px solid rgba(47, 211, 236, .38); background: rgba(20, 153, 188, .1) !important; color: #eafaff !important;
-}
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-nav-toggle { border: 1px solid color-mix(in srgb, var(--global-accent, #2fd3ec) 38%, transparent); background: color-mix(in srgb, var(--global-accent, #1499bc) 10%, transparent) !important; color: var(--global-text, #eafaff) !important; }
 
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-room { position: relative; isolation: isolate; color: #f4efff; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-room { position: relative; isolation: isolate; color: var(--global-text, #f4efff); }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-room::before {
   content: ""; position: absolute; z-index: -1; inset: -1rem -1.25rem 0; pointer-events: none;
-  background: radial-gradient(ellipse at 78% 2%, rgba(215, 33, 150, .18), transparent 35%), radial-gradient(ellipse at 6% 86%, rgba(0, 177, 216, .13), transparent 32%);
+  background: radial-gradient(ellipse at 78% 2%, color-mix(in srgb, var(--global-primary, #d72196) 18%, transparent), transparent 35%), radial-gradient(ellipse at 6% 86%, color-mix(in srgb, var(--global-accent, #00b1d8) 13%, transparent), transparent 32%);
   animation: bb-cosmic-nebula 18s ease-in-out infinite alternate;
 }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero {
-  border: 1px solid rgba(212, 52, 170, .45) !important; border-radius: 12px !important;
-  background: linear-gradient(110deg, rgba(17, 9, 32, .78), rgba(19, 9, 33, .48), rgba(8, 17, 34, .75)) !important;
-  box-shadow: inset 0 1px rgba(255,255,255,.06), 0 12px 32px rgba(0,0,0,.2) !important;
-  backdrop-filter: blur(10px);
+  border: var(--frame-width, 1px) solid color-mix(in srgb, var(--frame-color, var(--global-primary, #d434aa)) 48%, transparent) !important;
+  border-radius: var(--card-radius, 12px) !important;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--global-primary, #110920) 15%, var(--card-surface, transparent)), var(--card-surface, rgba(19,9,33,.48)), color-mix(in srgb, var(--global-accent, #081122) 12%, var(--card-surface, transparent))) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.06), var(--card-shadow, 0 12px 32px rgba(0,0,0,.2)) !important;
+  backdrop-filter: blur(var(--card-blur, 10px));
 }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero h1,
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero .cyber-title { color: #f8f2ff !important; text-shadow: 0 0 24px rgba(214, 47, 176, .22); }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero .cyber-title { color: var(--global-text, #f8f2ff) !important; text-shadow: 0 0 24px color-mix(in srgb, var(--global-primary, #d62fb0) 22%, transparent); }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero .orbit-kicker,
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero h1 span { color: #f44ca9 !important; }
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-clock {
-  border-color: rgba(227, 61, 169, .46) !important; background: rgba(13, 8, 28, .72) !important; color: #f9efff !important;
-  box-shadow: 0 0 20px rgba(211, 47, 176, .12) !important; backdrop-filter: blur(12px);
-}
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-hero h1 span { color: var(--global-primary, #f44ca9) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-clock { border-color: color-mix(in srgb, var(--global-primary, #e33da9) 46%, transparent) !important; background: var(--card-surface, rgba(13,8,28,.72)) !important; color: var(--global-text, #f9efff) !important; box-shadow: var(--card-shadow, 0 0 20px rgba(211,47,176,.12)) !important; backdrop-filter: blur(var(--card-blur, 12px)); }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-clock-label,
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-clock strong { color: #42d9ef !important; }
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-clock-date { color: #c8bdd9 !important; }
-.central-visual-shell[data-theme-room="bb-cosmic"] .live-chip { border-color: rgba(49, 214, 238, .44) !important; color: #a4f3ff !important; background: rgba(22, 173, 210, .1) !important; }
-.central-visual-shell[data-theme-room="bb-cosmic"] .live-dot { background: #2edbf2 !important; box-shadow: 0 0 12px rgba(46, 219, 242, .82) !important; animation: bb-cosmic-pulse 2.2s ease-in-out infinite; }
-.central-visual-shell[data-theme-room="bb-cosmic"] .signal-ticker { border: 1px solid rgba(211, 49, 164, .28); background: rgba(12, 7, 23, .48); color: rgba(228, 178, 227, .7); }
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-metric {
-  position: relative; overflow: hidden; border-color: rgba(218, 52, 170, .62) !important; border-radius: 3px !important;
-  background: linear-gradient(120deg, rgba(22, 10, 39, .78), rgba(19, 12, 37, .62), rgba(9, 25, 43, .7)) !important;
-  box-shadow: inset 0 1px rgba(255,255,255,.05), 0 8px 24px rgba(0,0,0,.18) !important; backdrop-filter: blur(8px);
-}
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-metric:hover { border-color: #36dcef !important; box-shadow: 0 0 24px rgba(37, 197, 232, .16) !important; }
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-metric strong { color: #f7f0ff !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-clock strong { color: var(--global-accent, #42d9ef) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-clock-date { color: var(--global-text-muted, #c8bdd9) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .live-chip { border-color: color-mix(in srgb, var(--global-accent, #31d6ee) 44%, transparent) !important; color: var(--global-accent, #a4f3ff) !important; background: color-mix(in srgb, var(--global-accent, #16add2) 10%, transparent) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .live-dot { background: var(--global-accent, #2edbf2) !important; box-shadow: 0 0 12px color-mix(in srgb, var(--global-accent, #2edbf2) 82%, transparent) !important; animation: bb-cosmic-pulse 2.2s ease-in-out infinite; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .signal-ticker { border: 1px solid color-mix(in srgb, var(--global-primary, #d331a4) 28%, transparent); background: color-mix(in srgb, var(--global-bg, #0c0717) 48%, transparent); color: color-mix(in srgb, var(--global-text, #e4b2e3) 70%, transparent); }
+
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-metric,
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-panel,
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-detail-card {
-  border: 1px solid rgba(214, 51, 169, .6) !important; border-radius: 3px !important;
-  background: linear-gradient(145deg, rgba(16, 8, 30, .78), rgba(9, 8, 22, .64) 68%, rgba(8, 20, 35, .7)) !important;
-  box-shadow: 0 12px 34px rgba(0,0,0,.2) !important; backdrop-filter: blur(10px);
+  position: relative; overflow: hidden;
+  border: var(--frame-width, 1px) solid color-mix(in srgb, var(--frame-color, var(--global-primary, #d636aa)) calc(var(--frame-opacity, .8) * 100%), transparent) !important;
+  border-radius: var(--card-radius, 4px) !important;
+  background: linear-gradient(125deg, color-mix(in srgb, var(--global-primary, #d636aa) 10%, var(--card-surface, transparent)), var(--card-surface, rgba(16,8,30,.78)) 52%, color-mix(in srgb, var(--global-accent, #08a4cd) 8%, var(--card-surface, transparent))) !important;
+  box-shadow: var(--card-shadow, 0 12px 30px rgba(0,0,0,.2)) !important;
+  backdrop-filter: blur(var(--card-blur, 10px));
+  transition: border-color var(--motion-duration, 180ms) var(--motion-easing, ease-in-out), box-shadow var(--motion-duration, 180ms) var(--motion-easing, ease-in-out), transform var(--motion-duration, 180ms) var(--motion-easing, ease-in-out);
 }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-metric::before,
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-panel::before,
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-detail-card::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .8;
+  background: linear-gradient(135deg, var(--global-primary, #f032a0) 0 18px, transparent 18px) top left / 22px 2px no-repeat, linear-gradient(135deg, var(--global-primary, #f032a0) 0 18px, transparent 18px) top left / 2px 22px no-repeat, linear-gradient(315deg, var(--global-accent, #24d9ef) 0 18px, transparent 18px) bottom right / 22px 2px no-repeat, linear-gradient(315deg, var(--global-accent, #24d9ef) 0 18px, transparent 18px) bottom right / 2px 22px no-repeat;
+}
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-metric:hover { border-color: var(--global-accent, #36dcef) !important; box-shadow: 0 0 var(--global-glow, 24px) color-mix(in srgb, var(--global-accent, #25c5e8) 16%, transparent) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-metric strong { color: var(--global-text, #f7f0ff) !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-panel > [data-slot="card-header"],
-.central-visual-shell[data-theme-room="bb-cosmic"] .order-detail-head { border-color: rgba(210, 56, 171, .36) !important; background: rgba(20, 10, 36, .52) !important; }
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card {
-  border-color: rgba(184, 55, 159, .26) !important; border-radius: 2px !important;
-  background: rgba(15, 8, 28, .46) !important; box-shadow: none !important;
-  transition: background .2s ease, border-color .2s ease, transform .2s ease;
-}
+.central-visual-shell[data-theme-room="bb-cosmic"] .order-detail-head { border-color: color-mix(in srgb, var(--global-primary, #d238ab) 36%, transparent) !important; background: color-mix(in srgb, var(--global-surface, #140a24) 52%, transparent) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card { border-color: color-mix(in srgb, var(--global-primary, #b8379f) 32%, transparent) !important; border-radius: max(2px, calc(var(--card-radius, 12px) * .55)) !important; background: color-mix(in srgb, var(--card-surface, #0f081c) 70%, transparent) !important; box-shadow: none !important; transition: background var(--motion-duration, 180ms) ease, border-color var(--motion-duration, 180ms) ease, transform var(--motion-duration, 180ms) ease; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card:hover,
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card:focus-visible { border-color: rgba(49, 216, 238, .62) !important; background: rgba(40, 20, 59, .62) !important; transform: translateX(2px); }
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card-selected { border-color: #e53ca8 !important; background: linear-gradient(90deg, rgba(184, 34, 132, .3), rgba(20, 12, 40, .57)) !important; box-shadow: inset 3px 0 #ed3fa6 !important; }
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card-latest::after { background: linear-gradient(90deg, transparent, rgba(240, 53, 168, .7), rgba(45, 215, 237, .56), transparent) !important; }
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card > div:first-child > span:first-child { color: #e85aaa !important; }
-.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-search-drawer { border-color: rgba(217, 50, 169, .55) !important; background: rgba(13, 8, 26, .92) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card:focus-visible { border-color: color-mix(in srgb, var(--global-accent, #31d8ee) 62%, transparent) !important; background: color-mix(in srgb, var(--global-primary, #28143b) 16%, var(--card-surface, #10091d)) !important; transform: translateX(2px); }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card-selected { border-color: var(--global-primary, #e53ca8) !important; background: linear-gradient(90deg, color-mix(in srgb, var(--global-primary, #b82284) 30%, transparent), var(--card-surface, rgba(20,12,40,.57))) !important; box-shadow: inset 3px 0 var(--global-primary, #ed3fa6) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card-latest::after { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--global-primary, #f035a8) 70%, transparent), color-mix(in srgb, var(--global-accent, #2dd7ed) 56%, transparent), transparent) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-list-card > div:first-child > span:first-child { color: var(--global-primary, #e85aaa) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-order-search-drawer { border-color: color-mix(in srgb, var(--global-primary, #d932a9) 55%, transparent) !important; background: var(--card-surface, rgba(13,8,26,.92)) !important; }
 .central-visual-shell[data-theme-room="bb-cosmic"] .order-search-input,
 .central-visual-shell[data-theme-room="bb-cosmic"] .filter-field,
 .central-visual-shell[data-theme-room="bb-cosmic"] .order-filter-bar,
-.central-visual-shell[data-theme-room="bb-cosmic"] .order-search-result-summary { border-color: rgba(200, 55, 167, .34) !important; background-color: rgba(17, 10, 31, .68) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] .order-search-result-summary { border-color: color-mix(in srgb, var(--global-primary, #c837a7) 34%, transparent) !important; background-color: color-mix(in srgb, var(--global-surface, #110a1f) 68%, transparent) !important; color: var(--global-text, inherit); }
 .central-visual-shell[data-theme-room="bb-cosmic"] .order-search-input:focus-visible,
-.central-visual-shell[data-theme-room="bb-cosmic"] .filter-field:focus-within { border-color: #35d8ef !important; box-shadow: 0 0 0 2px rgba(53, 216, 239, .14) !important; }
-.central-visual-shell[data-theme-room="bb-cosmic"] :focus-visible { outline-color: #3bdcf0; }
-.central-visual-shell[data-theme-room="bb-cosmic"] .order-warning-box[data-level="critical"] { border-color: rgba(255, 76, 110, .58) !important; }
-@keyframes bb-cosmic-pulse { 50% { opacity: .62; box-shadow: 0 0 4px rgba(46, 219, 242, .5); } }
+.central-visual-shell[data-theme-room="bb-cosmic"] .filter-field:focus-within { border-color: var(--global-accent, #35d8ef) !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--global-accent, #35d8ef) 14%, transparent) !important; }
+.central-visual-shell[data-theme-room="bb-cosmic"] :focus-visible { outline-color: var(--global-accent, #3bdcf0); }
+.central-visual-shell[data-theme-room="bb-cosmic"] .order-warning-box[data-level="critical"] { border-color: color-mix(in srgb, var(--state-danger, #ff4c6e) 58%, transparent) !important; }
+@keyframes bb-cosmic-pulse { 50% { opacity: .62; box-shadow: 0 0 4px color-mix(in srgb, var(--global-accent, #2edbf2) 50%, transparent); } }
 
 @media (max-width: 767px) {
   .central-visual-shell[data-theme-room="bb-cosmic"] .central-visual-utility-strip { margin-inline: .5rem !important; }
