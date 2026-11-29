@@ -17,6 +17,7 @@ import { useGlobalThemeRuntime } from "@/contexts/GlobalThemeRuntime";
 
 const menuItems = [
   { icon: LayoutDashboard, label: "Order Control", path: "/orders" },
+  { icon: WandSparkles, label: "Appearance Gallery", path: "/secret-gallery" },
 ];
 const SIDEBAR_WIDTH_KEY = "sidebar-width-compact-v2";
 const DEFAULT_WIDTH = 190;
