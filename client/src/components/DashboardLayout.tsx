@@ -17,23 +17,6 @@ import { useGlobalThemeRuntime } from "@/contexts/GlobalThemeRuntime";
 
 const menuItems = [
   { icon: LayoutDashboard, label: "Order Control", path: "/orders" },
-  { icon: Truck, label: "แมปเลขพัสดุ", path: "/parcel-mapping" },
-  { icon: UploadCloud, label: "WARP DRIVE · ROOM 04", path: "/warp-drive" },
-  { icon: Database, label: "คู่มือระบบ · System Manual", path: "/system-manual" },
-  { icon: Send, label: "PIONEER · คิวพัก / ดักสองชั้น", path: "/telegram-delivery" },
-  { icon: Bell, label: "ประวัติเปลี่ยนของ · PARADOX", path: "/alert-room" },
-  { icon: Skull, label: "BLACKBOX · DEATH NOTE", path: "/blackbox" },
-  { icon: Archive, label: "🌓 VAGABOND · ไล่เคสจากแชท", path: "/vagabond" },
-  { icon: Boxes, label: "คลังสินค้าจริง / สต๊อกกลาง", path: "/stock-room" },
-  { icon: WandSparkles, label: "PRIVATE VAULT · ภาพ / สคริปต์", path: "/script-atelier" },
-  { icon: Archive, label: "GENESIS · Log สุดท้าย", path: "/order-history" },
-  { icon: Boxes, label: "แยก 1/2/3 คอต", path: "/order-buckets" },
-  { icon: Activity, label: "ประสิทธิภาพดูดออเดอร์", path: "/order-performance" },
-  { icon: Database, label: "คลังโปรเจกต์", path: "/" },
-  { icon: CalendarDays, label: "สรุปออเดอร์รายวัน", path: "/daily-order-summary" },
-  { icon: MessageCircle, label: "แอปแชท Mobile Inbox", path: "/mobile-inbox" },
-  { icon: MessageCircle, label: "รวมแชทเพจ", path: "/chats" },
-  { icon: MessageCircle, label: "LINE OA · ห้องตอบแชท", path: "/line-chat" },
 ];
 const SIDEBAR_WIDTH_KEY = "sidebar-width-compact-v2";
 const DEFAULT_WIDTH = 190;
