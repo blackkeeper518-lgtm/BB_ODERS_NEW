@@ -12,6 +12,7 @@ import "./styles/ops-console-desktop.css";
 // Central Visual System is intentionally last: migrated desktop rooms must
 // have one visual owner while Mobile Inbox remains guarded by its own scope.
 import "./styles/central-visual-system.css";
+import "./styles/bb-cosmic-order.css";
 
 const queryClient = new QueryClient();
 const ADMIN_DEVICE_STORAGE_KEY = "bb-admin-device-id";
